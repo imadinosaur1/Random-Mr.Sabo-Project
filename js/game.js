@@ -151,6 +151,16 @@
     ctx.fillText("Hester Prynne", 11, 16);*/
   }
 
+  let gameStarted = false;
+const startScreen = document.querySelector("#start-screen");
+const beginButton = document.querySelector("#begin-button");
+
+beginButton.addEventListener("click", () => {
+  gameStarted = true;
+  previousTime = performance.now();
+  startScreen.classList.add("is-hidden");
+});
+
   let previousTime = performance.now();
 
 function frame(time) {
