@@ -1,3 +1,4 @@
+import { drawHester } from "./components/hester.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
@@ -140,7 +141,7 @@
     pixel(396, 264, 5, 3, "#77735c");
     pixel(404, 267, 3, 2, "#77735c");
 
-    drawHester(time);
+    drawHester(ctx, player, time);
     ctx.restore();
 
     /* Nameplate.
