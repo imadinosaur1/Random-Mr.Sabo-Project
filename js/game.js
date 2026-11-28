@@ -153,34 +153,21 @@
 
   let previousTime = performance.now();
 
-   function frame(time) {
+function frame(time) {
+  const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
+  previousTime = time;
+
   if (gameStarted) {
-    const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
-    previousTime = time;
-
-    updatePlayer(player, keys, deltaTime);
-    updateCamera(camera, player, deltaTime);
-
-    ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-    ctx.save();
-    ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
-    drawWorld(ctx, world);
-    drawPlayer(ctx, player, time);
-    ctx.restore();
-  }
-
- 
     let dx = 0;
     let dy = 0;
 
-    if (keys.has("ArrowLeft") || keys.has("a")) dx--;
-    if (keys.has("ArrowRight") || keys.has("d")) dx++;
-    if (keys.has("ArrowUp") || keys.has("w")) dy--;
-    if (keys.has("ArrowDown") || keys.has("s")) dy++;
+    if (keys.has("arrowleft") || keys.has("a")) dx--;
+    if (keys.has("arrowright") || keys.has("d")) dx++;
+    if (keys.has("arrowup") || keys.has("w")) dy--;
+    if (keys.has("arrowdown") || keys.has("s")) dy++;
 
     player.moving = dx !== 0 || dy !== 0;
 
-    // Keep diagonal movement at the same speed.
     if (dx && dy) {
       dx *= Math.SQRT1_2;
       dy *= Math.SQRT1_2;
@@ -205,17 +192,26 @@
       world.height - 17
     );
 
-    // Ease the camera toward Hester and keep it inside the world.
-    const targetX = clamp(player.x - VIEW_WIDTH / 2, 0, world.width - VIEW_WIDTH);
-    const targetY = clamp(player.y - VIEW_HEIGHT / 2, 0, world.height - VIEW_HEIGHT);
+    const targetX = clamp(
+      player.x - VIEW_WIDTH / 2,
+      0,
+      world.width - VIEW_WIDTH
+    );
+
+    const targetY = clamp(
+      player.y - VIEW_HEIGHT / 2,
+      0,
+      world.height - VIEW_HEIGHT
+    );
 
     camera.x += (targetX - camera.x) * Math.min(1, deltaTime * 7);
     camera.y += (targetY - camera.y) * Math.min(1, deltaTime * 7);
 
     draw(time);
-    requestAnimationFrame(frame);
   }
 
+  requestAnimationFrame(frame);
+}
   window.addEventListener("keydown", (event) => {
     if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) {
       event.preventDefault();
