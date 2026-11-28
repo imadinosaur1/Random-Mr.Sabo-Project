@@ -153,10 +153,23 @@
 
   let previousTime = performance.now();
 
-  function frame(time) {
+   function frame(time) {
+  if (gameStarted) {
     const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
     previousTime = time;
 
+    updatePlayer(player, keys, deltaTime);
+    updateCamera(camera, player, deltaTime);
+
+    ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+    ctx.save();
+    ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+    drawWorld(ctx, world);
+    drawPlayer(ctx, player, time);
+    ctx.restore();
+  }
+
+ 
     let dx = 0;
     let dy = 0;
 
