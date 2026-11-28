@@ -1,4 +1,4 @@
-import { drawHester } from "./components/sprites.js";
+import { drawHester } from "./components/sprite.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
