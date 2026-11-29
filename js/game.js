@@ -1,13 +1,21 @@
 import { drawHester } from "../components/sprite.js";
+import { createOpeningScene } from "../scenes/prologue/opening.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
+
+  const startScreen = document.querySelector("#start-screen");
+  const beginButton = document.querySelector("#begin-button");
 
   ctx.imageSmoothingEnabled = false;
 
   const VIEW_WIDTH = 320;
   const VIEW_HEIGHT = 180;
-  const world = { width: 640, height: 420 };
+
+  const world = {
+    width: 640,
+    height: 420
+  };
 
   const player = {
     x: 320,
@@ -23,6 +31,10 @@ import { drawHester } from "../components/sprite.js";
   };
 
   const keys = new Set();
+  const openingScene = createOpeningScene(canvas);
+
+  let gameState = "start";
+  let previousTime = performance.now();
 
   const clamp = (value, min, max) =>
     Math.max(min, Math.min(max, value));
@@ -82,13 +94,7 @@ import { drawHester } from "../components/sprite.js";
     pixel(x - 3 * size, y - 5 * size, 3 * size, 2 * size, "#3b5c40");
   }
 
-
-  function draw(time) {
-    ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-
-    ctx.save();
-    ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
-
+  function drawWorld() {
     pixel(0, 0, world.width, world.height, "#596342");
 
     for (const spot of grass) {
@@ -106,7 +112,7 @@ import { drawHester } from "../components/sprite.js";
       pixel(333 - (y % 4) * 11, y + 8, 3, 1, "#91815e");
     }
 
-    // Simple world boundary.
+    // Basic world boundary.
     pixel(0, 0, world.width, 7, "#303c31");
     pixel(0, world.height - 7, world.width, 7, "#303c31");
     pixel(0, 0, 7, world.height, "#303c31");
@@ -121,35 +127,21 @@ import { drawHester } from "../components/sprite.js";
     pixel(217, 158, 2, 3, "#71563a");
     pixel(396, 264, 5, 3, "#77735c");
     pixel(404, 267, 3, 2, "#77735c");
-
-    drawHester(ctx, player, time);
-    ctx.restore();
-
-    /* Nameplate.
-    ctx.fillStyle = "rgba(20, 22, 19, 0.72)";
-    ctx.fillRect(7, 7, 66, 13);
-    ctx.fillStyle = "#ddd1b2";
-    ctx.font = "8px monospace";
-    ctx.fillText("Hester Prynne", 11, 16);*/
   }
 
-  let gameStarted = false;
-const startScreen = document.querySelector("#start-screen");
-const beginButton = document.querySelector("#begin-button");
+  function drawGame(time) {
+    ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
-beginButton.addEventListener("click", () => {
-  gameStarted = true;
-  previousTime = performance.now();
-  startScreen.classList.add("is-hidden");
-});
+    ctx.save();
+    ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
 
-  let previousTime = performance.now();
+    drawWorld();
+    drawHester(ctx, player, time);
 
-function frame(time) {
-  const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
-  previousTime = time;
+    ctx.restore();
+  }
 
-  if (gameStarted) {
+  function updatePlayer(deltaTime) {
     let dx = 0;
     let dy = 0;
 
@@ -160,6 +152,7 @@ function frame(time) {
 
     player.moving = dx !== 0 || dy !== 0;
 
+    // Keep diagonal movement at the same speed.
     if (dx && dy) {
       dx *= Math.SQRT1_2;
       dy *= Math.SQRT1_2;
@@ -183,7 +176,9 @@ function frame(time) {
       17,
       world.height - 17
     );
+  }
 
+  function updateCamera(deltaTime) {
     const targetX = clamp(
       player.x - VIEW_WIDTH / 2,
       0,
@@ -198,25 +193,51 @@ function frame(time) {
 
     camera.x += (targetX - camera.x) * Math.min(1, deltaTime * 7);
     camera.y += (targetY - camera.y) * Math.min(1, deltaTime * 7);
-
-    draw(time);
   }
 
-  requestAnimationFrame(frame);
-}
+  beginButton.addEventListener("click", () => {
+    gameState = "opening";
+    previousTime = performance.now();
+    startScreen.classList.add("is-hidden");
+  });
+
+  function frame(time) {
+    const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
+    previousTime = time;
+
+    if (gameState === "opening") {
+      openingScene.update();
+      openingScene.draw(ctx, time);
+
+      if (openingScene.finished) {
+        gameState = "playing";
+      }
+    } else if (gameState === "playing") {
+      updatePlayer(deltaTime);
+      updateCamera(deltaTime);
+      drawGame(time);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
   window.addEventListener("keydown", (event) => {
-    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", " "].includes(event.key)) {
+    const key = event.key.toLowerCase();
+
+    if (key.startsWith("arrow") || key === " ") {
       event.preventDefault();
     }
 
-    keys.add(event.key.toLowerCase());
+    keys.add(key);
   });
 
   window.addEventListener("keyup", (event) => {
     keys.delete(event.key.toLowerCase());
   });
 
-  window.addEventListener("blur", () => keys.clear());
+  window.addEventListener("blur", () => {
+    keys.clear();
+  });
 
   requestAnimationFrame(frame);
 })();
