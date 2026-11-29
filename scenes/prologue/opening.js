@@ -121,21 +121,24 @@ ctx.restore();
     ctx.fillStyle = "rgba(15, 17, 15, 0.3)";
     ctx.fillRect(0, 116, 320, 64);
 
-    ctx.fillStyle = "#d45b50";
-    ctx.font = "bold 8px monospace";
-    ctx.textBaseline = "top";
-    ctx.fillText(page.heading, 12, 123);
+   ctx.globalAlpha = 1;
+ctx.textAlign = "left";
+ctx.textBaseline = "top";
 
-    ctx.fillStyle = "#fff2d2";
-    ctx.font = "8px monospace";
+ctx.fillStyle = "#ff6b60";
+ctx.font = "bold 12px monospace";
+ctx.fillText(page.heading, 12, 123);
 
-    page.lines.forEach((line, index) => {
-      ctx.fillText(line, 12, 137 + index * 10);
-    });
+ctx.fillStyle = "#fff2d2";
+ctx.font = "10px monospace";
 
-    ctx.fillStyle = "#bdb49b";
-    ctx.font = "7px monospace";
-    ctx.fillText("ENTER / CLICK: CONTINUE     ESC: SKIP", 12, 169);
+page.lines.forEach((line, index) => {
+  ctx.fillText(line, 12, 139 + index * 12);
+});
+
+ctx.fillStyle = "#fff2d2";
+ctx.font = "8px monospace";
+ctx.fillText("ENTER / CLICK: CONTINUE     ESC: SKIP", 12, 169);
   }
 
   return {
