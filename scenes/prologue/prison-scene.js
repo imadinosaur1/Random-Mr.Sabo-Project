@@ -65,7 +65,7 @@ export function drawPrisonScene(ctx, time) {
   ctx.fillRect(272, 76, 9, 9);
 
   //Rosebush outside prison
-  drawRosebush(ctx, 38, 81);
+  drawRosebush(ctx, 90, 81);
 
   // Hester has stepped outside the prison door.
   ctx.save();
