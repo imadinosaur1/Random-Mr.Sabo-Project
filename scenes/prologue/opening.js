@@ -1,30 +1,39 @@
 import { drawHester } from "../../components/sprite.js";
 
 export function createOpeningScene(canvas) {
-  const pages = [
-    {
-      heading: "BOSTON",
-      lines: [
-        "A crowd has gathered outside the prison.",
-        "They believe they already know Hester Prynne's story."
-      ]
-    },
-    {
-      heading: "THE PRISON DOOR OPENS",
-      lines: [
-        "Hester steps into the square with Pearl in her arms.",
-        "The scarlet letter shines against her dress."
-      ]
-    },
-    {
-      heading: "A STORY BEGINS",
-      lines: [
-        "The town sees a symbol.",
-        "Hester is more than what it says about her.",
-        "She keeps walking."
-      ]
-    }
-  ];
+ const pages = [
+  {
+    heading: "NARRATOR",
+    lines: [
+      "Boston. A crowd gathers outside the prison."
+    ]
+  },
+  {
+    heading: "TOWNSPERSON",
+    lines: [
+      "There she is. Hester Prynne."
+    ]
+  },
+  {
+    heading: "ANOTHER VOICE",
+    lines: [
+      "Look at the letter on her dress."
+    ]
+  },
+  {
+    heading: "HESTER",
+    lines: [
+      "Stay close, Pearl. Keep walking with me."
+    ]
+  },
+  {
+    heading: "NARRATOR",
+    lines: [
+      "The town sees a symbol.",
+      "Hester is more than what it says about her."
+    ]
+  }
+];
 
   let pageIndex = 0;
   let advanceRequested = false;
