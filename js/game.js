@@ -3,6 +3,7 @@ import { createOpeningScene } from "../scenes/prologue/opening.js";
 import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js";
 import { createInteractionSystem } from "../components/interaction-system.js";
 import { createGuidanceSystem } from "../components/guidance-system.js";
+import { createDialogueSystem } from "../components/dialogue-system.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
@@ -36,6 +37,7 @@ import { createGuidanceSystem } from "../components/guidance-system.js";
   const keys = new Set();
   const interactionSystem = createInteractionSystem();
   const guidanceSystem = createGuidanceSystem();
+  const dialogueSystem = createDialogueSystem(canvas);
   const openingScene = createOpeningScene(canvas);
   const chapterOneTransition = createChapterOneTransition(canvas);
   let gameState = "start";
@@ -239,6 +241,22 @@ guidanceSystem.drawHUD(ctx);
     updateCamera(deltaTime);
     drawGame(time);
   }
+  dialogueSystem.update();
+
+if (!dialogueSystem.active) {
+  updatePlayer(deltaTime);
+  interactionSystem.update(player, keys.has("e"));
+  updateCamera(deltaTime);
+}
+
+drawGame(time);
+guidanceSystem.drawHUD(ctx);
+
+if (dialogueSystem.active) {
+  dialogueSystem.draw(ctx);
+} else {
+  interactionSystem.drawPrompt(ctx);
+}
 
   requestAnimationFrame(frame);
 }
