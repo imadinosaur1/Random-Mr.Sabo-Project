@@ -1,14 +1,14 @@
 import { drawHester } from "../../components/sprite.js";
 
 function drawOfficial(ctx, x, feetY, coatColor) {
-  // Head and cap.
+  // Cap and face.
+  ctx.fillStyle = "#292721";
+  ctx.fillRect(x - 5, feetY - 23, 10, 4);
+
   ctx.fillStyle = "#d5a77e";
   ctx.fillRect(x - 3, feetY - 19, 6, 7);
 
-  ctx.fillStyle = "#292721";
-  ctx.fillRect(x - 5, feetY - 22, 10, 4);
-
-  // Coat and legs.
+  // Formal coat and legs.
   ctx.fillStyle = coatColor;
   ctx.fillRect(x - 5, feetY - 12, 10, 12);
 
@@ -31,63 +31,70 @@ function drawDimmesdale(ctx, x, feetY) {
 
   ctx.fillStyle = "#eee2c8";
   ctx.fillRect(x - 3, feetY - 13, 6, 3);
-
-  ctx.fillStyle = "#171918";
-  ctx.fillRect(x - 4, feetY, 3, 3);
-  ctx.fillRect(x + 1, feetY, 3, 3);
 }
 
 export function drawScaffoldHearingScene(ctx) {
   ctx.clearRect(0, 0, 320, 180);
 
-  // Town square and distant buildings.
+  // Sky and town square.
   ctx.fillStyle = "#30362f";
   ctx.fillRect(0, 0, 320, 180);
 
-  ctx.fillStyle = "#414238";
-  ctx.fillRect(0, 24, 72, 78);
-  ctx.fillRect(248, 30, 72, 72);
-
-  ctx.fillStyle = "#252a25";
-  ctx.fillRect(12, 45, 15, 18);
-  ctx.fillRect(46, 45, 15, 18);
-  ctx.fillRect(266, 50, 15, 18);
-  ctx.fillRect(296, 50, 15, 18);
-
-  // Ground beneath the scaffold.
   ctx.fillStyle = "#554a3a";
-  ctx.fillRect(0, 103, 320, 77);
+  ctx.fillRect(0, 101, 320, 79);
 
-  // Raised scaffold and steps.
-  ctx.fillStyle = "#654b34";
-  ctx.fillRect(48, 81, 224, 8);
-  ctx.fillRect(59, 89, 8, 27);
-  ctx.fillRect(253, 89, 8, 27);
+  // Meeting-house behind the scaffold.
+  ctx.fillStyle = "#282b27";
+  ctx.fillRect(79, 5, 162, 8);
+  ctx.fillRect(65, 13, 190, 8);
+  ctx.fillRect(51, 21, 218, 65);
 
-  ctx.fillRect(32, 97, 16, 5);
-  ctx.fillRect(37, 92, 16, 5);
-  ctx.fillRect(42, 87, 16, 5);
+  ctx.fillStyle = "#41443c";
+  ctx.fillRect(58, 27, 204, 58);
 
-  // Rear railing.
+  // Tall meeting-house windows.
+  ctx.fillStyle = "#252a25";
+  ctx.fillRect(77, 31, 17, 31);
+  ctx.fillRect(226, 31, 17, 31);
+
+  // Officials stand inside the balcony.
+  drawOfficial(ctx, 111, 51, "#3e4846");
+  drawOfficial(ctx, 139, 51, "#493b32");
+  drawDimmesdale(ctx, 207, 51);
+  drawOfficial(ctx, 235, 51, "#3e4846");
+
+  // Balcony floor and front railing.
   ctx.fillStyle = "#75563a";
-  ctx.fillRect(64, 59, 5, 22);
-  ctx.fillRect(250, 59, 5, 22);
-  ctx.fillRect(64, 59, 191, 4);
+  ctx.fillRect(56, 52, 208, 5);
+  ctx.fillRect(57, 37, 5, 17);
+  ctx.fillRect(258, 37, 5, 17);
+  ctx.fillRect(57, 37, 206, 4);
+  ctx.fillRect(57, 49, 206, 4);
 
-  // Town officials stand above Hester on the platform.
-  drawOfficial(ctx, 105, 78, "#3e4846");
-  drawOfficial(ctx, 132, 78, "#493b32");
-  drawDimmesdale(ctx, 211, 78);
+  for (let x = 75; x < 258; x += 20) {
+    ctx.fillRect(x, 40, 3, 10);
+  }
 
-  // Hester stands at the front of the scaffold.
-  ctx.save();
-  drawHester(ctx, { x: 166, y: 74, moving: false }, 0);
-  ctx.restore();
+  // Scaffold platform below the balcony.
+  ctx.fillStyle = "#654b34";
+  ctx.fillRect(73, 84, 174, 7);
+  ctx.fillRect(83, 91, 7, 25);
+  ctx.fillRect(230, 91, 7, 25);
 
-  // Crowd gathered below.
+  // Steps up to the platform.
+  ctx.fillRect(57, 100, 16, 5);
+  ctx.fillRect(62, 95, 16, 5);
+  ctx.fillRect(67, 90, 16, 5);
+
+  // Onlookers in the square.
   ctx.fillStyle = "#181b19";
-  ctx.fillRect(18, 102, 12, 15);
-  ctx.fillRect(20, 96, 8, 7);
-  ctx.fillRect(282, 102, 12, 15);
-  ctx.fillRect(284, 96, 8, 7);
+  ctx.fillRect(18, 91, 12, 20);
+  ctx.fillRect(20, 84, 8, 8);
+  ctx.fillRect(286, 91, 12, 20);
+  ctx.fillRect(288, 84, 8, 8);
+
+  // Hester stands on the scaffold beneath the officials.
+  ctx.save();
+  drawHester(ctx, { x: 160, y: 73, moving: false }, 0);
+  ctx.restore();
 }
