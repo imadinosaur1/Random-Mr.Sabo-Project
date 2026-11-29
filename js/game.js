@@ -2,6 +2,7 @@ import { drawHester } from "../components/sprite.js";
 import { createOpeningScene } from "../scenes/prologue/opening.js";
 import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js";
 import { createInteractionSystem } from "../components/interaction-system.js";
+import { createGuidanceSystem } from "../components/guidance-system.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
@@ -34,6 +35,7 @@ import { createInteractionSystem } from "../components/interaction-system.js";
 
   const keys = new Set();
   const interactionSystem = createInteractionSystem();
+  const guidanceSystem = createGuidanceSystem();
   const openingScene = createOpeningScene(canvas);
   const chapterOneTransition = createChapterOneTransition(canvas);
   let gameState = "start";
@@ -145,9 +147,12 @@ drawGame(time);
 
     drawWorld();
     drawHester(ctx, player, time);
+guidanceSystem.drawMarker(ctx, time);
 
     ctx.restore();
+
 interactionSystem.drawPrompt(ctx);
+guidanceSystem.drawHUD(ctx);
   }
 
   function updatePlayer(deltaTime) {
