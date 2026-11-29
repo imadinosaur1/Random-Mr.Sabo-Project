@@ -1,6 +1,7 @@
 import { drawHester } from "../components/sprite.js";
 import { createOpeningScene } from "../scenes/prologue/opening.js";
 import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js";
+import { createInteractionSystem } from "../components/interaction-system.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
@@ -32,6 +33,7 @@ import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js
   };
 
   const keys = new Set();
+  const interactionSystem = createInteractionSystem();
   const openingScene = createOpeningScene(canvas);
   const chapterOneTransition = createChapterOneTransition(canvas);
   let gameState = "start";
@@ -130,6 +132,11 @@ import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js
     pixel(404, 267, 3, 2, "#77735c");
   }
 
+  updatePlayer(deltaTime);
+updateCamera(deltaTime);
+interactionSystem.update(player, keys.has("e"));
+drawGame(time);
+
   function drawGame(time) {
     ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
@@ -140,6 +147,7 @@ import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js
     drawHester(ctx, player, time);
 
     ctx.restore();
+interactionSystem.drawPrompt(ctx);
   }
 
   function updatePlayer(deltaTime) {
