@@ -118,7 +118,7 @@ ctx.restore();
     // Caption panel.
     const page = pages[pageIndex] ?? pages[pages.length - 1];
 
-    ctx.fillStyle = "rgba(15, 17, 15, 0.94)";
+    ctx.fillStyle = "rgba(15, 17, 15, 0.78)";
     ctx.fillRect(0, 116, 320, 64);
 
     ctx.fillStyle = "#d45b50";
