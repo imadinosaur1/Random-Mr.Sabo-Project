@@ -1,31 +1,25 @@
 import { drawPrisonScene } from "./prison-scene.js";
 import { drawScaffoldEscortScene } from "./scaffold-escort-scene.js";
+import { drawScaffoldHearingScene } from "./scaffold-scene.js";
 
 export function createOpeningScene(canvas) {
-  const pages = [
-    {
-      heading: "NARRATOR",
-      lines: ["The prison door opens onto a waiting crowd."]
-    },
-    {
-      heading: "BEADLE",
-      lines: ["This way, Hester Prynne."]
-    },
-    {
-      heading: "TOWNSPERSON",
-      lines: ["They are taking her to the scaffold."]
-    },
-    {
-      heading: "HESTER",
-      lines: ["Stay close, Pearl. Keep walking with me."]
-    },
-    {
-      heading: "NARRATOR",
-      lines: [
-        "The crowd watches as Hester approaches the platform."
-      ]
-    }
-  ];
+ const pages = [
+  { scene: "prison", heading: "NARRATOR", lines: ["The prison door opens onto a waiting crowd."] },
+  { scene: "escort", heading: "BEADLE", lines: ["This way, Hester Prynne."] },
+  { scene: "escort", heading: "TOWNSPERSON", lines: ["They are taking her to the scaffold."] },
+  { scene: "hearing", heading: "NARRATOR", lines: ["The town officials stand above Hester."] },
+  { scene: "hearing", heading: "DIMMESDALE", lines: ["Hester, reveal the man who shared your sin."] },
+  {
+    scene: "hearing",
+    heading: "DIMMESDALE",
+    lines: [
+      "Let him step down from his high place",
+      "and stand beside you, rather than hide."
+    ]
+  },
+  { scene: "hearing", heading: "HESTER", lines: ["I will not name him."] },
+  { scene: "hearing", heading: "NARRATOR", lines: ["The minister's plea carries a secret of its own."] }
+];
 
   let pageIndex = 0;
   let scenePart = "prison";
@@ -101,20 +95,20 @@ export function createOpeningScene(canvas) {
     ctx.fillText("ENTER / CLICK: CONTINUE     ESC: SKIP", 12, 169);
   }
 
-  function draw(ctx, time) {
-    if (sceneStartTime === null) {
-      sceneStartTime = time;
-    }
+function draw(ctx, time) {
+  const page = pages[pageIndex] ?? pages[pages.length - 1];
 
-    if (scenePart === "prison") {
-      drawPrisonScene(ctx, time);
-    } else {
-      const elapsedMs = time - sceneStartTime;
-      drawScaffoldEscortScene(ctx, elapsedMs);
-    }
-
-    drawCaption(ctx);
+  if (page.scene === "prison") {
+    drawPrisonScene(ctx, time);
+  } else if (page.scene === "escort") {
+    if (sceneStartTime === null) sceneStartTime = time;
+    drawScaffoldEscortScene(ctx, time - sceneStartTime);
+  } else {
+    drawScaffoldHearingScene(ctx);
   }
+
+  drawCaption(ctx);
+}
 
   return {
     update,
