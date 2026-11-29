@@ -1,5 +1,6 @@
 import { drawHester } from "../components/sprite.js";
 import { createOpeningScene } from "../scenes/prologue/opening.js";
+import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
@@ -32,7 +33,7 @@ import { createOpeningScene } from "../scenes/prologue/opening.js";
 
   const keys = new Set();
   const openingScene = createOpeningScene(canvas);
-
+  const chapterOneTransition = createChapterOneTransition(canvas);
   let gameState = "start";
   let previousTime = performance.now();
 
@@ -210,6 +211,13 @@ import { createOpeningScene } from "../scenes/prologue/opening.js";
       openingScene.draw(ctx, time);
 
       if (openingScene.finished) {
+        gameState = "chapter-one-transition";
+      }
+    } else if (gameState === "chapter-one-transition") {
+      chapterOneTransition.update();
+      chapterOneTransition.draw(ctx, time);
+
+      if (chapterOneTransition.finished) {
         gameState = "playing";
       }
     } else if (gameState === "playing") {
