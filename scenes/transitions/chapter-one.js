@@ -3,8 +3,16 @@ import { drawHester } from "../../components/sprite.js";
 export function createChapterOneTransition(canvas) {
   let advanceRequested = false;
   let finished = false;
+  let active = false;
+
+  function removeListeners() {
+    window.removeEventListener("keydown", handleKeyDown);
+    canvas.removeEventListener("pointerdown", handlePointerDown);
+  }
 
   function handleKeyDown(event) {
+    if (!active || finished) return;
+
     if (["Enter", " ", "ArrowRight"].includes(event.key)) {
       event.preventDefault();
       advanceRequested = true;
@@ -12,31 +20,38 @@ export function createChapterOneTransition(canvas) {
   }
 
   function handlePointerDown() {
-    advanceRequested = true;
-  }
-
-  function removeListeners() {
-    window.removeEventListener("keydown", handleKeyDown);
-    canvas.removeEventListener("pointerdown", handlePointerDown);
+    if (active && !finished) {
+      advanceRequested = true;
+    }
   }
 
   window.addEventListener("keydown", handleKeyDown);
   canvas.addEventListener("pointerdown", handlePointerDown);
 
-  function update() {
-    if (!advanceRequested || finished) return;
+  function start() {
+    advanceRequested = false;
+    finished = false;
+    active = true;
+  }
 
+  function update() {
+    if (!active || !advanceRequested || finished) return;
+
+    advanceRequested = false;
     finished = true;
+    active = false;
     removeListeners();
   }
 
   function drawPerson(ctx, x, y, coatColor, hairColor = "#292721") {
+    // Hair and face.
     ctx.fillStyle = hairColor;
     ctx.fillRect(x - 5, y - 22, 10, 5);
 
     ctx.fillStyle = "#d5a77e";
     ctx.fillRect(x - 3, y - 18, 6, 7);
 
+    // Coat and legs.
     ctx.fillStyle = coatColor;
     ctx.fillRect(x - 6, y - 11, 12, 13);
 
@@ -48,15 +63,18 @@ export function createChapterOneTransition(canvas) {
   function draw(ctx) {
     ctx.clearRect(0, 0, 320, 180);
 
+    // Background and border.
     ctx.fillStyle = "#20251f";
     ctx.fillRect(0, 0, 320, 180);
 
-    // Frame and chapter heading.
     ctx.strokeStyle = "#897654";
+    ctx.lineWidth = 1;
     ctx.strokeRect(8, 8, 304, 164);
 
+    // Chapter title.
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
+
     ctx.fillStyle = "#f0e4c8";
     ctx.font = "bold 14px monospace";
     ctx.fillText("CHAPTER ONE", 160, 17);
@@ -65,9 +83,10 @@ export function createChapterOneTransition(canvas) {
     ctx.font = "bold 9px monospace";
     ctx.fillText("A CHILD IN QUESTION", 160, 36);
 
-    // Governor's Hall behind the characters.
+    // Governor's Hall.
     ctx.fillStyle = "#414238";
     ctx.fillRect(211, 52, 77, 56);
+
     ctx.fillStyle = "#75563a";
     ctx.fillRect(204, 48, 91, 5);
     ctx.fillRect(216, 63, 67, 3);
@@ -77,20 +96,22 @@ export function createChapterOneTransition(canvas) {
     ctx.fillRect(250, 66, 3, 20);
     ctx.fillRect(270, 66, 3, 20);
 
-    // Governor and another official in the hall.
+    // Governor and another official.
     drawPerson(ctx, 237, 81, "#46504a");
     drawPerson(ctx, 264, 81, "#514239");
 
-    // Hester and Pearl.
+    // Hester.
     ctx.save();
     drawHester(ctx, { x: 55, y: 91, moving: false }, 0);
     ctx.restore();
 
-    // Pearl's small figure.
+    // Pearl.
     ctx.fillStyle = "#d5a77e";
     ctx.fillRect(68, 84, 6, 6);
+
     ctx.fillStyle = "#e2d8bd";
     ctx.fillRect(66, 90, 10, 11);
+
     ctx.fillStyle = "#8e2630";
     ctx.fillRect(66, 98, 10, 3);
 
@@ -102,14 +123,13 @@ export function createChapterOneTransition(canvas) {
     ctx.fillStyle = "#eee2c8";
     ctx.fillRect(174, 80, 6, 3);
 
-    // Medicine bottle and needlework clues.
+    // Medicine bottle.
     ctx.fillStyle = "#9b7547";
     ctx.fillRect(103, 102, 9, 12);
-    ctx.fillStyle = "#c8a96b";
     ctx.fillRect(105, 98, 5, 4);
 
+    // Needle and thread.
     ctx.strokeStyle = "#d9c69f";
-    ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(131, 108);
     ctx.lineTo(151, 101);
@@ -118,8 +138,10 @@ export function createChapterOneTransition(canvas) {
     // Rosebush.
     ctx.fillStyle = "#263b2e";
     ctx.fillRect(288, 100, 15, 12);
+
     ctx.fillStyle = "#3d5b3b";
     ctx.fillRect(284, 105, 21, 8);
+
     ctx.fillStyle = "#a9363d";
     ctx.fillRect(289, 96, 5, 5);
     ctx.fillRect(298, 98, 5, 5);
@@ -144,6 +166,7 @@ export function createChapterOneTransition(canvas) {
   }
 
   return {
+    start,
     update,
     draw,
     get finished() {

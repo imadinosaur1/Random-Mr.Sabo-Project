@@ -202,32 +202,33 @@ import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js
     startScreen.classList.add("is-hidden");
   });
 
-  function frame(time) {
-    const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
-    previousTime = time;
+ function frame(time) {
+  const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
+  previousTime = time;
 
-    if (gameState === "opening") {
-      openingScene.update();
-      openingScene.draw(ctx, time);
+  if (gameState === "opening") {
+    openingScene.update();
+    openingScene.draw(ctx, time);
 
-      if (openingScene.finished) {
-        gameState = "chapter-one-transition";
-      }
-    } else if (gameState === "chapter-one-transition") {
-      chapterOneTransition.update();
-      chapterOneTransition.draw(ctx, time);
-
-      if (chapterOneTransition.finished) {
-        gameState = "playing";
-      }
-    } else if (gameState === "playing") {
-      updatePlayer(deltaTime);
-      updateCamera(deltaTime);
-      drawGame(time);
+    if (openingScene.finished) {
+      chapterOneTransition.start();
+      gameState = "chapter-one-transition";
     }
+  } else if (gameState === "chapter-one-transition") {
+    chapterOneTransition.update();
+    chapterOneTransition.draw(ctx);
 
-    requestAnimationFrame(frame);
+    if (chapterOneTransition.finished) {
+      gameState = "playing";
+    }
+  } else if (gameState === "playing") {
+    updatePlayer(deltaTime);
+    updateCamera(deltaTime);
+    drawGame(time);
   }
+
+  requestAnimationFrame(frame);
+}
 
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
