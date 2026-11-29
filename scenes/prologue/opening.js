@@ -111,7 +111,9 @@ export function createOpeningScene(canvas) {
     ctx.fillRect(272, 76, 9, 9);
 
     // Hester stands before the prison.
-    drawHester(ctx, { x: 160, y: 94, moving: false }, time);
+    ctx.save();
+drawHester(ctx, { x: 160, y: 94, moving: false }, time);
+ctx.restore();
 
     // Caption panel.
     const page = pages[pageIndex] ?? pages[pages.length - 1];
