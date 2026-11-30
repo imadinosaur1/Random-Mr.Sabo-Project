@@ -136,11 +136,6 @@ import { createDialogueSystem } from "../components/dialogue-system.js";
     pixel(404, 267, 3, 2, "#77735c");
   }
 
-  updatePlayer(deltaTime);
-updateCamera(deltaTime);
-interactionSystem.update(player, keys.has("e"));
-drawGame(time);
-
   function drawGame(time) {
     ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
