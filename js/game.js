@@ -237,26 +237,23 @@ guidanceSystem.drawHUD(ctx);
       gameState = "playing";
     }
   } else if (gameState === "playing") {
-    updatePlayer(deltaTime);
-    updateCamera(deltaTime);
+    dialogueSystem.update();
+
+    if (!dialogueSystem.active) {
+      updatePlayer(deltaTime);
+      interactionSystem.update(player, keys.has("e"));
+      updateCamera(deltaTime);
+    }
+
     drawGame(time);
+    guidanceSystem.drawHUD(ctx);
+
+    if (dialogueSystem.active) {
+      dialogueSystem.draw(ctx);
+    } else {
+      interactionSystem.drawPrompt(ctx);
+    }
   }
-  dialogueSystem.update();
-
-if (!dialogueSystem.active) {
-  updatePlayer(deltaTime);
-  interactionSystem.update(player, keys.has("e"));
-  updateCamera(deltaTime);
-}
-
-drawGame(time);
-guidanceSystem.drawHUD(ctx);
-
-if (dialogueSystem.active) {
-  dialogueSystem.draw(ctx);
-} else {
-  interactionSystem.drawPrompt(ctx);
-}
 
   requestAnimationFrame(frame);
 }
