@@ -4,6 +4,7 @@ import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js
 import { createInteractionSystem } from "../components/interaction-system.js";
 import { createGuidanceSystem } from "../components/guidance-system.js";
 import { createDialogueSystem } from "../components/dialogue-system.js"
+import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
@@ -40,6 +41,15 @@ import { createDialogueSystem } from "../components/dialogue-system.js"
   const dialogueSystem = createDialogueSystem(canvas);
   const openingScene = createOpeningScene(canvas);
   const chapterOneTransition = createChapterOneTransition(canvas);
+
+const prisonScene = createPrisonScene({
+  player,
+  camera,
+  interactionSystem,
+  guidanceSystem,
+  dialogueSystem
+});
+  
   let gameState = "start";
   let previousTime = performance.now();
 
@@ -142,8 +152,7 @@ import { createDialogueSystem } from "../components/dialogue-system.js"
     ctx.save();
     ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
 
-    drawWorld();
-    drawHester(ctx, player, time);
+    prisonScene.draw(ctx, time);
 guidanceSystem.drawMarker(ctx, time);
 
     ctx.restore();
@@ -229,6 +238,7 @@ guidanceSystem.drawHUD(ctx);
     chapterOneTransition.draw(ctx);
 
     if (chapterOneTransition.finished) {
+     prisonScene.enter();
       gameState = "playing";
     }
   } else if (gameState === "playing") {
