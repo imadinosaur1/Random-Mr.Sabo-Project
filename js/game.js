@@ -3,7 +3,7 @@ import { createOpeningScene } from "../scenes/prologue/opening.js";
 import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js";
 import { createInteractionSystem } from "../components/interaction-system.js";
 import { createGuidanceSystem } from "../components/guidance-system.js";
-import { createDialogueSystem } from "../components/dialogue-system.js";
+import { createDialogueSystem } from "../components/dialogue-system.js"
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
