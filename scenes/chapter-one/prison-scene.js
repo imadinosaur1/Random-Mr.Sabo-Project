@@ -175,7 +175,7 @@ export function createPrisonScene({
 
  ctx.save();
 ctx.translate(player.x, player.y);
-ctx.scale(0.8, 0.8);
+ctx.scale(1.25, 1.25);
 ctx.translate(-player.x, -player.y);
 drawHester(ctx, player, time);
 ctx.restore();
