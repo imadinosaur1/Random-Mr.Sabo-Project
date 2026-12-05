@@ -96,72 +96,85 @@ export function createPrisonScene({
   }
 
   function draw(ctx, time) {
-    // Prison-room walls and stone floor.
-    ctx.fillStyle = "#353830";
-    ctx.fillRect(0, 0, 640, 420);
+  // Dark space around the smaller prison room.
+  ctx.fillStyle = "#252a25";
+  ctx.fillRect(0, 0, 640, 420);
 
-    ctx.fillStyle = "#514b40";
-    ctx.fillRect(0, 92, 640, 328);
+  // Scale the room artwork around the center of the map.
+  ctx.save();
+  ctx.translate(320, 210);
+  ctx.scale(0.8, 0.8);
+  ctx.translate(-320, -210);
 
-    // Floor stones.
-    ctx.fillStyle = "#625a4b";
-    for (let x = 0; x < 640; x += 48) {
-      ctx.fillRect(x, 112, 1, 308);
-    }
+  // Prison-room walls and stone floor.
+  ctx.fillStyle = "#353830";
+  ctx.fillRect(0, 0, 640, 420);
 
-    for (let y = 136; y < 420; y += 40) {
-      ctx.fillRect(0, y, 640, 1);
-    }
+  ctx.fillStyle = "#514b40";
+  ctx.fillRect(0, 92, 640, 328);
 
-    // Small barred window.
-    ctx.fillStyle = "#222721";
-    ctx.fillRect(475, 30, 76, 55);
+  // Floor stones.
+  ctx.fillStyle = "#625a4b";
 
-    ctx.fillStyle = "#77745f";
-    ctx.fillRect(480, 35, 66, 45);
-
-    ctx.fillStyle = "#252a25";
-    ctx.fillRect(495, 35, 4, 45);
-    ctx.fillRect(522, 35, 4, 45);
-    ctx.fillRect(480, 55, 66, 4);
-
-    // Heavy prison door.
-    ctx.fillStyle = "#29251f";
-    ctx.fillRect(30, 68, 70, 108);
-
-    ctx.fillStyle = "#604a34";
-    ctx.fillRect(37, 75, 56, 101);
-
-    ctx.fillStyle = "#29251f";
-    ctx.fillRect(45, 83, 40, 93);
-
-    // Cot.
-    ctx.fillStyle = "#37332d";
-    ctx.fillRect(120, 190, 92, 12);
-    ctx.fillRect(128, 202, 5, 34);
-    ctx.fillRect(199, 202, 5, 34);
-
-    ctx.fillStyle = "#8b8067";
-    ctx.fillRect(125, 183, 82, 10);
-
-    // Table and medicine bottle.
-    ctx.fillStyle = "#493a2c";
-    ctx.fillRect(292, 266, 68, 7);
-    ctx.fillRect(299, 273, 5, 30);
-    ctx.fillRect(348, 273, 5, 30);
-
-    ctx.fillStyle = "#9b7547";
-    ctx.fillRect(316, 239, 9, 12);
-
-    ctx.fillStyle = "#c8a96b";
-    ctx.fillRect(318, 235, 5, 4);
-
-    // Chillingworth.
-    drawChillingworth(ctx, chillingworth.x, chillingworth.y);
-
-    // Hester is drawn using her current player position.
-    drawHester(ctx, player, time);
+  for (let x = 0; x < 640; x += 48) {
+    ctx.fillRect(x, 112, 1, 308);
   }
+
+  for (let y = 136; y < 420; y += 40) {
+    ctx.fillRect(0, y, 640, 1);
+  }
+
+  // Small barred window.
+  ctx.fillStyle = "#222721";
+  ctx.fillRect(475, 30, 76, 55);
+
+  ctx.fillStyle = "#77745f";
+  ctx.fillRect(480, 35, 66, 45);
+
+  ctx.fillStyle = "#252a25";
+  ctx.fillRect(495, 35, 4, 45);
+  ctx.fillRect(522, 35, 4, 45);
+  ctx.fillRect(480, 55, 66, 4);
+
+  // Heavy prison door.
+  ctx.fillStyle = "#29251f";
+  ctx.fillRect(30, 68, 70, 108);
+
+  ctx.fillStyle = "#604a34";
+  ctx.fillRect(37, 75, 56, 101);
+
+  ctx.fillStyle = "#29251f";
+  ctx.fillRect(45, 83, 40, 93);
+
+  // Cot.
+  ctx.fillStyle = "#37332d";
+  ctx.fillRect(120, 190, 92, 12);
+  ctx.fillRect(128, 202, 5, 34);
+  ctx.fillRect(199, 202, 5, 34);
+
+  ctx.fillStyle = "#8b8067";
+  ctx.fillRect(125, 183, 82, 10);
+
+  // Table and medicine bottle.
+  ctx.fillStyle = "#493a2c";
+  ctx.fillRect(292, 266, 68, 7);
+  ctx.fillRect(299, 273, 5, 30);
+  ctx.fillRect(348, 273, 5, 30);
+
+  ctx.fillStyle = "#9b7547";
+  ctx.fillRect(316, 239, 9, 12);
+
+  ctx.fillStyle = "#c8a96b";
+  ctx.fillRect(318, 235, 5, 4);
+
+  // Draw Chillingworth within the scaled room.
+  drawChillingworth(ctx, 355, 258);
+
+  // End the room scaling so Hester isn't shrunk with the room.
+  ctx.restore();
+
+  drawHester(ctx, player, time);
+}
 
   function drawChillingworth(ctx, x, y) {
     // Gray hair and face.
