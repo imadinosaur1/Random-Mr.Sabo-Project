@@ -4,7 +4,8 @@ import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js
 import { createInteractionSystem } from "../components/interaction-system.js";
 import { createGuidanceSystem } from "../components/guidance-system.js";
 import { createDialogueSystem } from "../components/dialogue-system.js"
-import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js";
+import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js"
+import { createCollisionSystem } from "../components/collision-system.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
@@ -41,13 +42,15 @@ import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js";
   const dialogueSystem = createDialogueSystem(canvas);
   const openingScene = createOpeningScene(canvas);
   const chapterOneTransition = createChapterOneTransition(canvas);
+  const collisionsSystem = createCollisionSystem();
 
 const prisonScene = createPrisonScene({
   player,
   camera,
   interactionSystem,
   guidanceSystem,
-  dialogueSystem
+  dialogueSystem,
+  collisionsSystem
 });
   
   let gameState = "start";
