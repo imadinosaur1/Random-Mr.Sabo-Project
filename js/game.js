@@ -5,7 +5,7 @@ import { createInteractionSystem } from "../components/interaction-system.js";
 import { createGuidanceSystem } from "../components/guidance-system.js";
 import { createDialogueSystem } from "../components/dialogue-system.js"
 import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js"
-import { createCollisionSystem } from "../components/collision-system.js";
+import { createCollisionSystem } from "../components/collisions-system.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
