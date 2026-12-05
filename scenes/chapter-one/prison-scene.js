@@ -173,7 +173,12 @@ export function createPrisonScene({
   // End the room scaling so Hester isn't shrunk with the room.
   ctx.restore();
 
-  drawHester(ctx, player, time);
+ ctx.save();
+ctx.translate(player.x, player.y);
+ctx.scale(0.8, 0.8);
+ctx.translate(-player.x, -player.y);
+drawHester(ctx, player, time);
+ctx.restore();
 }
 
   function drawChillingworth(ctx, x, y) {
