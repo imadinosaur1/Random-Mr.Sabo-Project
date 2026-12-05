@@ -5,8 +5,16 @@ export function createPrisonScene({
   camera,
   interactionSystem,
   guidanceSystem,
-  dialogueSystem
+  dialogueSystem,
+  collisionsSystem
 }) {
+    const prisonObstacles = [
+    { id: "door", x: 88, y: 96, width: 56, height: 87 },
+    { id: "cot", x: 160, y: 188, width: 74, height: 43 },
+    { id: "table", x: 298, y: 255, width: 54, height: 30 },
+    { id: "chillingworth", x: 342, y: 238, width: 13, height: 22 }
+  ];
+
   const chillingworth = {
     id: "chillingworth",
     type: "person",
@@ -46,7 +54,14 @@ export function createPrisonScene({
       text: "Talk to Chillingworth",
       targetId: "chillingworth"
     });
+
+    collisionsSystem.setObstacles(prisonObstacles);
   }
+
+  function exit() {
+  collisionsSystem.clear();
+}
+
 
   function startChillingworthDialogue() {
     dialogueSystem.start(
@@ -200,6 +215,7 @@ ctx.restore();
 
   return {
     enter,
+    exit,
     draw
   };
 }

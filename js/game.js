@@ -185,17 +185,14 @@ guidanceSystem.drawHUD(ctx);
           : (dy < 0 ? "up" : "down");
     }
 
-    player.x = clamp(
-      player.x + dx * player.speed * deltaTime,
-      14,
-      world.width - 14
-    );
+    collisionsSystem.move(
+  player,
+  dx * player.speed * deltaTime,
+  dy * player.speed * deltaTime
+);
 
-    player.y = clamp(
-      player.y + dy * player.speed * deltaTime,
-      17,
-      world.height - 17
-    );
+player.x = clamp(player.x, 14, world.width - 14);
+player.y = clamp(player.y, 17, world.height - 17);
   }
 
   function updateCamera(deltaTime) {
