@@ -211,9 +211,13 @@ function frame(time) {
   ministerDeclineCutscene.update();
   ministerDeclineCutscene.draw(ctx, time);
 
-  // The final reveal remains visible until the next playable scene is added.
+  
+  if (ministerDeclineCutscene.finished) {
+    currentChapterScene = "market";
+    marketScene.enterNightWalk();
+    gameState = "playing";
+  }
 } else if (gameState === "playing") {
-  dialogueSystem.update();
 
   if (!dialogueSystem.active) {
     updatePlayer(deltaTime);

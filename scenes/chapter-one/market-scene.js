@@ -1,4 +1,7 @@
-import { drawHester } from "../../components/sprite.js";
+import {
+  drawHester,
+  drawDimmesdale
+} from "../../components/sprite.js";
 
 export function createMarketScene({
   player,
@@ -78,6 +81,14 @@ const governorHouseTarget = {
   onInteract: onEnterGovernorHouse
 };
 
+let nightWalkMode = false;
+
+const nightScaffoldTarget = {
+  id: "night-scaffold",
+  x: 200,
+  y: 255
+};
+
 function afterCabinCutscene() {
   interactionSystem.setTargets([governorHouseTarget]);
   guidanceSystem.setTargets([governorHouseTarget]);
@@ -95,6 +106,36 @@ function afterGovernorScene() {
     id: "return-to-market",
     text: "Chapter One complete",
     targetId: "market-square"
+  });
+}
+
+function enterNightWalk() {
+  nightWalkMode = true;
+
+  // Dimmesdale starts across the square from the scaffold.
+  player.x = 430;
+  player.y = 300;
+  player.facing = "left";
+  player.moving = false;
+
+  camera.x = Math.max(
+    marketWorld.x,
+    Math.min(player.x - 160, marketWorld.width - 320)
+  );
+  camera.y = Math.max(
+    marketWorld.y,
+    Math.min(player.y - 90, marketWorld.height - 180)
+  );
+
+  collisionsSystem.clear();
+  collisionsSystem.setObstacles(marketObstacles);
+
+  interactionSystem.setTargets([]);
+  guidanceSystem.setTargets([nightScaffoldTarget]);
+  guidanceSystem.setObjective({
+    id: "walk-to-scaffold-at-night",
+    text: "Walk to the scaffold",
+    targetId: "night-scaffold"
   });
 }
 
@@ -124,6 +165,8 @@ function afterGovernorScene() {
       text: "Follow the path to Hester's cabin",
       targetId: "hester-cabin"
     });
+
+    nightWalkMode = false;
 
   }
 
@@ -372,13 +415,41 @@ ctx.fillRect(798, 224, 4, 4);
     drawVillager(465, 246, "#5a4139");
     drawVillager(490, 225, "#45483c");
 
-    // Draw Hester above the environment
-    ctx.save();
-    ctx.translate(player.x, player.y);
-    ctx.scale(1.25, 1.25);
-    ctx.translate(-player.x, -player.y);
-    drawHester(ctx, player, time);
-    ctx.restore();
+   // Darken the same town for the nighttime walk.
+if (nightWalkMode) {
+  ctx.fillStyle = "rgba(8, 13, 29, 0.68)";
+  ctx.fillRect(0, 0, marketWorld.width, marketWorld.height);
+
+  // Lit windows help the town remain visible at night.
+  ctx.fillStyle = "#b69b62";
+  [
+    [185, 56], [240, 56],
+    [294, 50], [350, 50],
+    [407, 59], [462, 59],
+    [522, 77], [580, 77],
+    [38, 320], [105, 320],
+    [160, 363], [220, 363],
+    [405, 375], [470, 375],
+    [526, 318], [592, 318],
+    [682, 140], [776, 140]
+  ].forEach(([x, y]) => {
+    ctx.fillRect(x, y, 7, 8);
+  });
+}
+
+// Draw the character for the current chapter.
+ctx.save();
+ctx.translate(player.x, player.y);
+ctx.scale(1.25, 1.25);
+ctx.translate(-player.x, -player.y);
+
+if (nightWalkMode) {
+  drawDimmesdale(ctx, player, time);
+} else {
+  drawHester(ctx, player, time);
+}
+
+ctx.restore();
   }
 
   function exit() {
@@ -387,6 +458,7 @@ ctx.fillRect(798, 224, 4, 4);
 
   return {
     enter,
+    enterNightWalk,
     update,
     draw,
     exit,
