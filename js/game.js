@@ -150,19 +150,21 @@ const prisonScene = createPrisonScene({
   }
 
   function drawGame(time) {
-    ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+  ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
-    ctx.save();
-    ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+  ctx.save();
+  ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+  prisonScene.draw(ctx, time);
+  guidanceSystem.drawMarker(ctx, time);
+  ctx.restore();
 
-    prisonScene.draw(ctx, time);
-guidanceSystem.drawMarker(ctx, time);
-
-    ctx.restore();
-
-interactionSystem.drawPrompt(ctx);
-guidanceSystem.drawHUD(ctx);
+  if (dialogueSystem.active) {
+    dialogueSystem.draw(ctx);
+  } else {
+    interactionSystem.drawPrompt(ctx);
+    guidanceSystem.drawHUD(ctx);
   }
+}
 
   function updatePlayer(deltaTime) {
     let dx = 0;
@@ -233,19 +235,11 @@ player.y = clamp(player.y, 17, world.height - 17);
      prisonScene.update(deltaTime);
     }
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawGame(time);
 
-ctx.save();
-ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
-prisonScene.draw(ctx, time);
-ctx.restore();
-    guidanceSystem.drawHUD(ctx);
-
-    if (dialogueSystem.active) {
-      dialogueSystem.draw(ctx);
-    } else {
-      interactionSystem.drawPrompt(ctx);
-    }
+if (dialogueSystem.active) {
+  dialogueSystem.draw(ctx);
+}
   }
 
   requestAnimationFrame(frame);
