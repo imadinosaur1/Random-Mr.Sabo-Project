@@ -9,6 +9,7 @@ import { createCollisionsSystem } from "../components/collisions-system.js";
 import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
 import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
 import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
+import { createChapterTwoOpening } from "../scenes/chapter-two/opening-cutscene.js";
 
 (() => {
   const canvas = document.querySelector("#game");
@@ -50,6 +51,7 @@ import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
   const chapterTwoTransition = createChapterTwoTransition(canvas);
   const cabinCutscene = createCabinCutscene(canvas);
   const governorScene = createGovernorScene(canvas);
+  const chapterTwoOpening = createChapterTwoOpening(canvas);
   const collisionsSystem = createCollisionsSystem();
 
   let gameState = "start";
@@ -190,6 +192,17 @@ function frame(time) {
   } else if (gameState === "chapter-two-transition") {
     chapterTwoTransition.update();
     chapterTwoTransition.draw(ctx, time);
+
+    if (chapterTwoTransition.finished) {
+      chapterTwoOpening.start();
+      gameState = "chapter-two-opening";
+    }
+  } else if (gameState === "chapter-two-opening") {
+    chapterTwoOpening.update();
+    chapterTwoOpening.draw(ctx, time);
+
+    // The final cutscene frame remains visible until the playable
+    // Dimmesdale scene is added.
   } else if (gameState === "playing") {
     dialogueSystem.update();
 
