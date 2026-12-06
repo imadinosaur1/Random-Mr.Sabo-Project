@@ -38,9 +38,6 @@ export function createMarketScene({
     { x: 347, y: 152, width: 54, height: 44 },
     { x: 412, y: 137, width: 54, height: 44 },
 
-    // Cabin
-    { x: 820, y: 455, width: 62, height: 47 },
-
     //prison
     { x: 18, y: 180, width: 88, height: 68 },
 
@@ -60,7 +57,7 @@ export function createMarketScene({
     // Water beyond the shoreline
     { x: 0, y: 515, width: marketWorld.width, height: marketWorld.height - 515 },
 
-    // In marketObstacles, use this for the cabin:
+    // Cabin
     { x: 820, y: 415, width: 62, height: 47 }
   ];
 
