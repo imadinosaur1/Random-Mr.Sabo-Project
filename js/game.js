@@ -1,5 +1,6 @@
 import { createOpeningScene } from "../scenes/prologue/opening.js";
 import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js";
+import { createChapterTwoTransition } from "../scenes/transitions/chapter-two.js";
 import { createInteractionSystem } from "../components/interaction-system.js";
 import { createGuidanceSystem } from "../components/guidance-system.js";
 import { createDialogueSystem } from "../components/dialogue-system.js";
@@ -46,6 +47,7 @@ import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
   const dialogueSystem = createDialogueSystem(canvas);
   const openingScene = createOpeningScene(canvas);
   const chapterOneTransition = createChapterOneTransition(canvas);
+  const chapterTwoTransition = createChapterTwoTransition(canvas);
   const cabinCutscene = createCabinCutscene(canvas);
   const governorScene = createGovernorScene(canvas);
   const collisionsSystem = createCollisionsSystem();
@@ -182,12 +184,13 @@ import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
     governorScene.draw(ctx, time);
 
     if (governorScene.finished) {
-      currentChapterScene = "market";
-      marketScene.afterGovernorScene();
-      gameState = "playing";
-    }
-  } else if (gameState === "playing") {
-    dialogueSystem.update();
+  chapterTwoTransition.start();
+  gameState = "chapter-two-transition";
+}
+  } else if (gameState === "chapter-two-transition") {
+  chapterTwoTransition.update();
+  chapterTwoTransition.draw(ctx, time);
+
 
     if (!dialogueSystem.active) {
       updatePlayer(deltaTime);
