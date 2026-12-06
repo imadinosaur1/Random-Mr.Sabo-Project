@@ -79,12 +79,22 @@ const governorHouseTarget = {
 };
 
 function afterCabinCutscene() {
-  interactionSystem.setTargets([]);
+  interactionSystem.setTargets([governorHouseTarget]);
   guidanceSystem.setTargets([governorHouseTarget]);
   guidanceSystem.setObjective({
     id: "visit-governor",
     text: "Go to Governor Bellingham's house",
     targetId: "governor-house"
+  });
+}
+
+function afterGovernorScene() {
+  interactionSystem.setTargets([]);
+  guidanceSystem.setTargets([]);
+  guidanceSystem.setObjective({
+    id: "return-to-market",
+    text: "Chapter One complete",
+    targetId: "market-square"
   });
 }
 
@@ -370,16 +380,6 @@ ctx.fillRect(798, 224, 4, 4);
     drawHester(ctx, player, time);
     ctx.restore();
   }
-
-function afterGovernorScene() {
-  interactionSystem.setTargets([]);
-  guidanceSystem.setTargets([]);
-  guidanceSystem.setObjective({
-    id: "return-to-market",
-    text: "Chapter One complete",
-    targetId: "market-square"
-  });
-}
 
   function exit() {
     collisionsSystem.clear();
