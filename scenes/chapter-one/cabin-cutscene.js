@@ -42,7 +42,7 @@ export function createCabinCutscene(canvas) {
   let finished = false;
 
   function handleKeyDown(event) {
-    if (!isActive) return;
+    if (!isActive || event.repeat) return;
 
     if (["Enter", " ", "ArrowRight"].includes(event.key)) {
       event.preventDefault();
@@ -51,7 +51,9 @@ export function createCabinCutscene(canvas) {
   }
 
   function handlePointerDown() {
-    if (isActive) advanceRequested = true;
+    if (isActive) {
+      advanceRequested = true;
+    }
   }
 
   function start() {
@@ -73,6 +75,7 @@ export function createCabinCutscene(canvas) {
     if (pageIndex >= pages.length) {
       isActive = false;
       finished = true;
+
       window.removeEventListener("keydown", handleKeyDown);
       canvas.removeEventListener("pointerdown", handlePointerDown);
     }
@@ -99,6 +102,7 @@ export function createCabinCutscene(canvas) {
 
   function draw(ctx, time) {
     ctx.clearRect(0, 0, 320, 180);
+
     const page = pages[pageIndex] ?? pages[pages.length - 1];
 
     // Cottage walls and floor
@@ -122,17 +126,16 @@ export function createCabinCutscene(canvas) {
     ctx.fillRect(53, 22, 4, 45);
     ctx.fillRect(23, 42, 64, 4);
 
-    // Needlework table
+    // Needlework table and scarlet cloth
     ctx.fillStyle = "#493a2c";
     ctx.fillRect(218, 93, 76, 7);
     ctx.fillRect(225, 100, 5, 25);
     ctx.fillRect(281, 100, 5, 25);
 
-    // Scarlet cloth on the table
     ctx.fillStyle = "#a52f3b";
     ctx.fillRect(238, 84, 27, 9);
 
-    // Hester and seven-year-old Pearl
+    // Hester and Pearl
     drawHester(ctx, {
       x: 112,
       y: 111,
@@ -142,71 +145,55 @@ export function createCabinCutscene(canvas) {
 
     drawPearl(ctx, 172, 112);
 
-    // Narrow dialogue panel with wrapped text.
-ctx.fillStyle = "rgba(15, 17, 15, 0.72)";
-ctx.fillRect(16, 111, 288, 65);
+    // Dialogue textbox
+    ctx.save();
+    ctx.globalAlpha = 1;
 
-ctx.fillStyle = "#ff6b60";
-ctx.font = "bold 9px monospace";
-ctx.textBaseline = "top";
-ctx.fillText(page.speaker, 24, 118);
+    ctx.fillStyle = "rgba(15, 17, 15, 0.72)";
+    ctx.fillRect(16, 111, 288, 65);
 
-ctx.fillStyle = "#fff2d2";
-ctx.font = "8px monospace";
+    // Speaker
+    ctx.fillStyle = "#ff6b60";
+    ctx.font = "bold 9px monospace";
+    ctx.textBaseline = "top";
+    ctx.fillText(page.speaker, 24, 118);
 
-const maxTextWidth = 256;
-const wrappedLines = [];
+    // Wrap dialogue to stay within the textbox
+    ctx.fillStyle = "#fff2d2";
+    ctx.font = "8px monospace";
 
-for (const text of page.lines) {
-  let line = "";
+    const maxTextWidth = 256;
+    const wrappedLines = [];
 
-  for (const word of text.split(" ")) {
-    const candidate = line ? `${line} ${word}` : word;
+    for (const text of page.lines) {
+      let line = "";
 
-    if (line && ctx.measureText(candidate).width > maxTextWidth) {
-      wrappedLines.push(line);
-      line = word;
-    } else {
-      line = candidate;
+      for (const word of text.split(" ")) {
+        const candidate = line ? `${line} ${word}` : word;
+
+        if (line && ctx.measureText(candidate).width > maxTextWidth) {
+          wrappedLines.push(line);
+          line = word;
+        } else {
+          line = candidate;
+        }
+      }
+
+      if (line) {
+        wrappedLines.push(line);
+      }
     }
-  }
 
-  if (line) wrappedLines.push(line);
-}
+    wrappedLines.slice(0, 3).forEach((line, index) => {
+      ctx.fillText(line, 24, 133 + index * 9);
+    });
 
-wrappedLines.slice(0, 3).forEach((line, index) => {
-  ctx.fillText(line, 24, 133 + index * 9);
-});
+    // Continue prompt
+    ctx.fillStyle = "#bdb49b";
+    ctx.font = "7px monospace";
+    ctx.fillText("ENTER / CLICK: CONTINUE", 24, 166);
 
-ctx.fillStyle = "#bdb49b";
-ctx.font = "7px monospace";
-ctx.fillText("ENTER / CLICK: CONTINUE", 24, 166);
-
-ctx.save();
-ctx.globalAlpha = 1;
-
-// Background
-ctx.fillStyle = "rgba(15, 17, 15, 0.72)";
-ctx.fillRect(16, 111, 288, 65);
-
-// Speaker name
-ctx.fillStyle = "#ff6b60";
-ctx.font = "bold 9px monospace";
-ctx.textBaseline = "top";
-ctx.fillText(page.speaker, 24, 118);
-
-// Dialogue
-ctx.fillStyle = "#fff2d2";
-ctx.font = "8px monospace";
-ctx.fillText(page.lines[0] ?? "", 24, 133);
-ctx.fillText(page.lines[1] ?? "", 24, 143);
-
-// Continue prompt
-ctx.fillStyle = "#bdb49b";
-ctx.font = "7px monospace";
-ctx.fillText("ENTER / CLICK: CONTINUE", 24, 166);
-
-ctx.restore();
+    ctx.restore();
   }
 
   return {
