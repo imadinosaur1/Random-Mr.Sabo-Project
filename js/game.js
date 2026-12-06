@@ -228,26 +228,19 @@ function frame(time) {
     midnightScaffoldCutscene.update();
     midnightScaffoldCutscene.draw(ctx, time);
 
-    } else if (gameState === "midnight-scaffold-cutscene") {
-  midnightScaffoldCutscene.update();
-  midnightScaffoldCutscene.draw(ctx, time);
-
-  if (midnightScaffoldCutscene.finished) {
-    chapterThreeTransition.start();
-    gameState = "chapter-three-transition";
-  }
-  } else if (gameState === "chapter-three-transition") {
-  chapterThreeTransition.update();
-  chapterThreeTransition.draw(ctx, time);
-
-    // An interaction may have started a cutscene.
-    if (gameState === "playing") {
-      const activeScene =
-        currentChapterScene === "prison" ? prisonScene : marketScene;
-
-      activeScene.update(deltaTime);
-      drawGame(time);
+    if (midnightScaffoldCutscene.finished) {
+      chapterThreeTransition.start();
+      gameState = "chapter-three-transition";
     }
+  } else if (gameState === "chapter-three-transition") {
+    chapterThreeTransition.update();
+    chapterThreeTransition.draw(ctx, time);
+  } else if (gameState === "playing") {
+    const activeScene =
+      currentChapterScene === "prison" ? prisonScene : marketScene;
+
+    activeScene.update(deltaTime);
+    drawGame(time);
   }
 
   requestAnimationFrame(frame);
