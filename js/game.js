@@ -149,7 +149,7 @@ import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
     startScreen.classList.add("is-hidden");
   });
 
-  function frame(time) {
+function frame(time) {
   const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
   previousTime = time;
 
@@ -184,20 +184,21 @@ import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
     governorScene.draw(ctx, time);
 
     if (governorScene.finished) {
-  chapterTwoTransition.start();
-  gameState = "chapter-two-transition";
-}
+      chapterTwoTransition.start();
+      gameState = "chapter-two-transition";
+    }
   } else if (gameState === "chapter-two-transition") {
-  chapterTwoTransition.update();
-  chapterTwoTransition.draw(ctx, time);
-
+    chapterTwoTransition.update();
+    chapterTwoTransition.draw(ctx, time);
+  } else if (gameState === "playing") {
+    dialogueSystem.update();
 
     if (!dialogueSystem.active) {
       updatePlayer(deltaTime);
       interactionSystem.update(player, keys.has("e"));
     }
 
-    // An interaction may have switched to a cutscene.
+    // An interaction may have started a cutscene.
     if (gameState === "playing") {
       const activeScene =
         currentChapterScene === "prison" ? prisonScene : marketScene;
