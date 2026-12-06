@@ -210,6 +210,23 @@ camera.y = Math.max(
     );
   }
 
+  function drawChillingworth(ctx, x, y) {
+  // Hair and face
+  ctx.fillStyle = "#aaa18d";
+  ctx.fillRect(x - 7, y - 22, 14, 8);
+
+  ctx.fillStyle = "#d5a77e";
+  ctx.fillRect(x - 4, y - 14, 8, 8);
+
+  // Coat and legs
+  ctx.fillStyle = "#514239";
+  ctx.fillRect(x - 8, y - 6, 16, 16);
+
+  ctx.fillStyle = "#302820";
+  ctx.fillRect(x - 6, y + 10, 5, 5);
+  ctx.fillRect(x + 2, y + 10, 5, 5);
+}
+
  function draw(ctx, time) {
   // Muted stone surrounds the cell, so there is no black void.
   ctx.fillStyle = "#34332e";
