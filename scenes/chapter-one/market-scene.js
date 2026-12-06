@@ -78,6 +78,16 @@ const governorHouseTarget = {
   onInteract: onEnterGovernorHouse
 };
 
+function afterCabinCutscene() {
+  interactionSystem.setTargets([]);
+  guidanceSystem.setTargets([governorHouseTarget]);
+  guidanceSystem.setObjective({
+    id: "visit-governor",
+    text: "Go to Governor Bellingham's house",
+    targetId: "governor-house"
+  });
+}
+
   function enter() {
     // Place Hester in the square, outside the scaffold and stalls.
     player.x = 260;
@@ -360,16 +370,6 @@ ctx.fillRect(798, 224, 4, 4);
     drawHester(ctx, player, time);
     ctx.restore();
   }
-
-  function afterCabinCutscene() {
-  interactionSystem.setTargets([]);
-  guidanceSystem.setTargets([governorHouseTarget]);
-  guidanceSystem.setObjective({
-    id: "visit-governor",
-    text: "Go to Governor Bellingham's house",
-    targetId: "governor-house"
-  });
-}
 
 function afterGovernorScene() {
   interactionSystem.setTargets([]);
