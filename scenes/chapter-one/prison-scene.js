@@ -51,6 +51,21 @@ export function createPrisonScene({
   height: ROOM.height - ROOM.backWallHeight - ROOM.wall
 };
 
+function updateCamera(deltaTime) {
+  const targetX = Math.max(
+    ROOM.x,
+    Math.min(player.x - 160, ROOM.x + ROOM.width - 320)
+  );
+
+  const targetY = Math.max(
+    ROOM.y,
+    Math.min(player.y - 90, ROOM.y + ROOM.height - 180)
+  );
+
+  camera.x += (targetX - camera.x) * Math.min(1, deltaTime * 7);
+  camera.y += (targetY - camera.y) * Math.min(1, deltaTime * 7);
+}
+
   
    const prisonObstacles = [
   {

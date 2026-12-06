@@ -198,23 +198,6 @@ player.x = clamp(player.x, 14, world.width - 14);
 player.y = clamp(player.y, 17, world.height - 17);
   }
 
-  function updateCamera(deltaTime) {
-    const targetX = clamp(
-      player.x - VIEW_WIDTH / 2,
-      0,
-      world.width - VIEW_WIDTH
-    );
-
-    const targetY = clamp(
-      player.y - VIEW_HEIGHT / 2,
-      0,
-      world.height - VIEW_HEIGHT
-    );
-
-    camera.x += (targetX - camera.x) * Math.min(1, deltaTime * 7);
-    camera.y += (targetY - camera.y) * Math.min(1, deltaTime * 7);
-  }
-
   beginButton.addEventListener("click", () => {
     gameState = "opening";
     previousTime = performance.now();
