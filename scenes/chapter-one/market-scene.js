@@ -405,15 +405,16 @@ ctx.fillRect(798, 224, 4, 4);
   "#45352b"
 );
 
-    // Townspeople gathered around the square and scaffold
-    drawVillager(145, 208, "#514239");
-    drawVillager(132, 226, "#393c39");
-    drawVillager(250, 199, "#57433c");
-    drawVillager(258, 221, "#3f493b");
-    drawVillager(325, 230, "#52463a");
-    drawVillager(375, 207, "#45443c");
-    drawVillager(465, 246, "#5a4139");
-    drawVillager(490, 225, "#45483c");
+    if (!nightWalkMode) {
+  drawVillager(145, 208, "#514239");
+  drawVillager(132, 226, "#393c39");
+  drawVillager(250, 199, "#57433c");
+  drawVillager(258, 221, "#3f493b");
+  drawVillager(325, 230, "#52463a");
+  drawVillager(375, 207, "#45443c");
+  drawVillager(465, 246, "#5a4139");
+  drawVillager(490, 225, "#45483c");
+}
 
    // Darken the same town for the nighttime walk.
 if (nightWalkMode) {
@@ -441,6 +442,13 @@ if (nightWalkMode) {
 ctx.save();
 ctx.translate(player.x, player.y);
 ctx.scale(1.25, 1.25);
+ctx.translate(-player.x, -player.y);
+
+const characterScale = nightWalkMode ? 0.75 : 1.25;
+
+ctx.save();
+ctx.translate(player.x, player.y);
+ctx.scale(characterScale, characterScale);
 ctx.translate(-player.x, -player.y);
 
 if (nightWalkMode) {
