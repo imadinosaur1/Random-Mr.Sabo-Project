@@ -152,7 +152,6 @@ export function createMarketScene({
 ctx.translate(player.x, player.y);
 ctx.scale(1.25, 1.25);
 ctx.translate(-player.x, -player.y);
-drawHester(ctx, player, time);
 ctx.restore();
   }
 
