@@ -174,13 +174,6 @@ import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
   } else if (gameState === "playing") {
     dialogueSystem.update();
 
-    console.log("Prison input check:", {
-  dialogueActive: dialogueSystem.active,
-  keys: [...keys],
-  playerX: player.x,
-  playerY: player.y
-});
-
     if (!dialogueSystem.active) {
       updatePlayer(deltaTime);
       interactionSystem.update(player, keys.has("e"));
@@ -199,6 +192,24 @@ import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
 
   requestAnimationFrame(frame);
 }
+
+window.addEventListener("keydown", (event) => {
+  const key = event.key.toLowerCase();
+
+  if (key.startsWith("arrow") || key === " ") {
+    event.preventDefault();
+  }
+
+  keys.add(key);
+});
+
+window.addEventListener("keyup", (event) => {
+  keys.delete(event.key.toLowerCase());
+});
+
+window.addEventListener("blur", () => {
+  keys.clear();
+});
 
 requestAnimationFrame(frame);
 })();
