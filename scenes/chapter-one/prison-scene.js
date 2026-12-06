@@ -66,6 +66,9 @@ function updateCamera(deltaTime) {
   camera.y += (targetY - camera.y) * Math.min(1, deltaTime * 7);
 }
 
+function update(deltaTime) {
+  updateCamera(deltaTime);
+}
   
    const prisonObstacles = [
   {
@@ -356,6 +359,7 @@ camera.y = Math.max(
 
   return {
     enter,
+    update,
     exit,
     draw
   };
