@@ -14,6 +14,35 @@ export function createMarketScene({
     height: 420
   };
 
+  collisionSystem.setObstacles(marketObstacles);
+
+  const marketObstacles = [
+  // Meetinghouse
+  { x: 42, y: 75, width: 112, height: 94 },
+
+  // Buildings around the square
+  { x: 170, y: 28, width: 94, height: 74 },
+  { x: 278, y: 22, width: 98, height: 80 },
+  { x: 390, y: 30, width: 102, height: 72 },
+  { x: 500, y: 48, width: 104, height: 78 },
+  { x: 22, y: 287, width: 105, height: 86 },
+  { x: 143, y: 330, width: 104, height: 68 },
+  { x: 386, y: 342, width: 108, height: 66 },
+  { x: 510, y: 284, width: 104, height: 88 },
+
+  // Scaffold and pillory frame
+  { x: 159, y: 181, width: 80, height: 37 },
+  { x: 145, y: 236, width: 34, height: 10 },
+
+  // Market stalls
+  { x: 282, y: 145, width: 54, height: 44 },
+  { x: 347, y: 152, width: 54, height: 44 },
+  { x: 412, y: 137, width: 54, height: 44 },
+
+  // Cabin
+  { x: 525, y: 110, width: 62, height: 47 }
+];
+
   const cabinTarget = {
     id: "hester-cabin",
     x: 555,
