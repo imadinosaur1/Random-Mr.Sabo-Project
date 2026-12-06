@@ -150,7 +150,12 @@ ctx.translate(-hesterPose.x, -hesterPose.y);
 drawHester(ctx, hesterPose, time);
 ctx.restore();
 
-    drawPearl(ctx, 172, 112);
+    ctx.save();
+ctx.translate(172, 127);
+ctx.scale(0.8, 0.8);
+ctx.translate(-172, -127);
+drawPearl(ctx, 172, 112);
+ctx.restore();
 
     // Dialogue textbox
     ctx.save();
