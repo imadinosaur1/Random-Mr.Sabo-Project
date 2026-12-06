@@ -1,3 +1,5 @@
+import { drawHester } from "../../components/sprite.js";
+
 export function createMarketScene({
   player,
   camera,
@@ -58,7 +60,7 @@ export function createMarketScene({
     camera.y += (targetY - camera.y) * Math.min(1, deltaTime * 7);
   }
 
-  function draw(ctx) {
+  function draw(ctx, time) {
     // Market ground.
     ctx.fillStyle = "#566044";
     ctx.fillRect(0, 0, marketWorld.width, marketWorld.height);
@@ -145,6 +147,13 @@ export function createMarketScene({
 
     ctx.fillStyle = "#d1b77b";
     ctx.fillRect(x + 16, y, 10, 10);
+
+    ctx.save();
+ctx.translate(player.x, player.y);
+ctx.scale(1.25, 1.25);
+ctx.translate(-player.x, -player.y);
+drawHester(ctx, player, time);
+ctx.restore();
   }
 
   function exit() {
