@@ -75,13 +75,12 @@ import { createMidnightScaffoldCutscene } from "../scenes/chapter-two/midnight-s
   onEnterGovernorHouse: () => {
     gameState = "governor-scene";
     governorScene.start();
+  },
+  onEnterMidnightScaffold: () => {
+    gameState = "midnight-scaffold-cutscene";
+    midnightScaffoldCutscene.start();
   }
 });
-
-onEnterMidnightScaffold: () => {
-  gameState = "midnight-scaffold-cutscene";
-  midnightScaffoldCutscene.start();
-}
 
   const prisonScene = createPrisonScene({
     player,
