@@ -20,8 +20,8 @@ import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
   const VIEW_HEIGHT = 180;
 
   const world = {
-    width: 640,
-    height: 420
+    width: 960,
+    height: 600
   };
 
   const player = {

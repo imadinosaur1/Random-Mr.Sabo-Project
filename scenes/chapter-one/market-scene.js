@@ -10,8 +10,8 @@ export function createMarketScene({
   const marketWorld = {
     x: 0,
     y: 0,
-    width: 640,
-    height: 420
+    width: 960,
+    height: 600
   };
 
   const marketObstacles = [
@@ -38,13 +38,19 @@ export function createMarketScene({
     { x: 412, y: 137, width: 54, height: 44 },
 
     // Cabin
-    { x: 525, y: 110, width: 62, height: 47 }
+    { x: 820, y: 455, width: 62, height: 47 },
+
+    //prison
+    { x: 18, y: 180, width: 88, height: 68 },
+
+    //govenor's house
+    { x: 660, y: 155, width: 145, height: 104 }
   ];
 
   const cabinTarget = {
     id: "hester-cabin",
-    x: 555,
-    y: 125
+    x: 850,
+    y: 470
   };
 
   function enter() {
@@ -117,6 +123,66 @@ export function createMarketScene({
       ctx.fillRect(x + width - 26, y + 25, 13, 12);
     }
 
+    // Prison in Prison Lane, close to the marketplace.
+drawBuilding(18, 180, 88, 68, "#51483b", "#302d28");
+
+ctx.fillStyle = "#29251f";
+ctx.fillRect(53, 220, 18, 28);
+
+// Rosebush beside the prison door.
+ctx.fillStyle = "#315039";
+ctx.fillRect(38, 228, 18, 10);
+ctx.fillRect(42, 222, 12, 8);
+ctx.fillStyle = "#a84c4b";
+ctx.fillRect(41, 224, 3, 3);
+ctx.fillRect(51, 230, 3, 3);
+
+// Short lane from the prison to the square.
+ctx.strokeStyle = "#806848";
+ctx.lineWidth = 18;
+ctx.beginPath();
+ctx.moveTo(105, 220);
+ctx.lineTo(145, 220);
+ctx.stroke();
+
+// Governor Bellingham's mansion on a side street.
+drawBuilding(660, 155, 145, 104, "#b7aa8d", "#514235");
+
+// Light stucco and small glass-like highlights on the front.
+ctx.fillStyle = "#d0c5a4";
+ctx.fillRect(666, 174, 133, 13);
+
+ctx.fillStyle = "#e0d9bc";
+ctx.fillRect(674, 178, 3, 3);
+ctx.fillRect(692, 181, 3, 3);
+ctx.fillRect(745, 176, 3, 3);
+ctx.fillRect(777, 182, 3, 3);
+
+// A side street leading toward the mansion.
+ctx.strokeStyle = "#806848";
+ctx.lineWidth = 20;
+ctx.beginPath();
+ctx.moveTo(485, 275);
+ctx.lineTo(575, 275);
+ctx.lineTo(640, 245);
+ctx.lineTo(720, 245);
+ctx.stroke();
+
+// Garden fence and a fruit tree beside the house.
+ctx.fillStyle = "#493a2c";
+ctx.fillRect(645, 280, 175, 4);
+ctx.fillRect(645, 280, 4, 36);
+ctx.fillRect(816, 280, 4, 36);
+ctx.fillRect(645, 312, 175, 4);
+
+ctx.fillStyle = "#574633";
+ctx.fillRect(790, 270, 6, 22);
+ctx.fillStyle = "#3b5938";
+ctx.fillRect(780, 258, 26, 18);
+ctx.fillStyle = "#9b6545";
+ctx.fillRect(785, 263, 4, 4);
+ctx.fillRect(798, 269, 4, 4);
+
     function drawVillager(x, y, coatColor) {
       ctx.fillStyle = "#c99a70";
       ctx.fillRect(x - 3, y - 10, 6, 6);
@@ -138,6 +204,12 @@ export function createMarketScene({
 
     ctx.fillStyle = "#77705d";
     ctx.fillRect(125, 105, 420, 245);
+
+    ctx.fillStyle = "#b69c68";
+ctx.fillRect(0, 505, marketWorld.width, 10);
+
+ctx.fillStyle = "#4d6970";
+ctx.fillRect(0, 515, marketWorld.width, marketWorld.height - 515);
 
     // Uneven square stones
     const stoneColors = ["#827a65", "#746d5c", "#8b8068", "#706a59"];
@@ -161,6 +233,9 @@ export function createMarketScene({
     ctx.lineTo(225, 260);
     ctx.lineTo(345, 260);
     ctx.lineTo(430, 205);
+    ctx.lineTo(540, 220);
+    ctx.lineTo(640, 280);
+    ctx.lineTo(730, 350);
     ctx.lineTo(cabinTarget.x, cabinTarget.y + 20);
     ctx.stroke();
 
