@@ -15,31 +15,31 @@ export function createMarketScene({
   };
 
   const marketObstacles = [
-  // Meetinghouse
-  { x: 42, y: 75, width: 112, height: 94 },
+    // Meetinghouse
+    { x: 42, y: 75, width: 112, height: 94 },
 
-  // Buildings around the square
-  { x: 170, y: 28, width: 94, height: 74 },
-  { x: 278, y: 22, width: 98, height: 80 },
-  { x: 390, y: 30, width: 102, height: 72 },
-  { x: 500, y: 48, width: 104, height: 78 },
-  { x: 22, y: 287, width: 105, height: 86 },
-  { x: 143, y: 330, width: 104, height: 68 },
-  { x: 386, y: 342, width: 108, height: 66 },
-  { x: 510, y: 284, width: 104, height: 88 },
+    // Buildings around the square
+    { x: 170, y: 28, width: 94, height: 74 },
+    { x: 278, y: 22, width: 98, height: 80 },
+    { x: 390, y: 30, width: 102, height: 72 },
+    { x: 500, y: 48, width: 104, height: 78 },
+    { x: 22, y: 287, width: 105, height: 86 },
+    { x: 143, y: 330, width: 104, height: 68 },
+    { x: 386, y: 342, width: 108, height: 66 },
+    { x: 510, y: 284, width: 104, height: 88 },
 
-  // Scaffold and pillory frame
-  { x: 159, y: 181, width: 80, height: 37 },
-  { x: 145, y: 236, width: 34, height: 10 },
+    // Scaffold, pillory frame, and steps
+    { x: 159, y: 181, width: 80, height: 55 },
+    { x: 145, y: 236, width: 34, height: 10 },
 
-  // Market stalls
-  { x: 282, y: 145, width: 54, height: 44 },
-  { x: 347, y: 152, width: 54, height: 44 },
-  { x: 412, y: 137, width: 54, height: 44 },
+    // Market stalls
+    { x: 282, y: 145, width: 54, height: 44 },
+    { x: 347, y: 152, width: 54, height: 44 },
+    { x: 412, y: 137, width: 54, height: 44 },
 
-  // Cabin
-  { x: 525, y: 110, width: 62, height: 47 }
-];
+    // Cabin
+    { x: 525, y: 110, width: 62, height: 47 }
+  ];
 
   const cabinTarget = {
     id: "hester-cabin",
@@ -48,218 +48,210 @@ export function createMarketScene({
   };
 
   function enter() {
-    player.x = 145;
-    player.y = 280;
+    // Place Hester in the square, outside the scaffold and stalls.
+    player.x = 260;
+    player.y = 210;
     player.moving = false;
 
-    camera.x = 0;
-    camera.y = Math.max(0, player.y - 90);
+    // Start the camera centered on Hester and clamped to the market.
+    camera.x = Math.max(
+      marketWorld.x,
+      Math.min(player.x - 160, marketWorld.width - 320)
+    );
+    camera.y = Math.max(
+      marketWorld.y,
+      Math.min(player.y - 90, marketWorld.height - 180)
+    );
 
     collisionsSystem.clear();
-    interactionSystem.setTargets([]);
+    collisionsSystem.setObstacles(marketObstacles);
 
+    interactionSystem.setTargets([]);
     guidanceSystem.setTargets([cabinTarget]);
     guidanceSystem.setObjective({
       id: "follow-path-to-cabin",
       text: "Follow the path to Hester's cabin",
       targetId: "hester-cabin"
     });
-
-    collisionsSystem.setObstacles(marketObstacles);
-
   }
 
   function update(deltaTime) {
     const targetX = Math.max(
       marketWorld.x,
-      Math.min(
-        player.x - 160,
-        marketWorld.x + marketWorld.width - 320
-      )
+      Math.min(player.x - 160, marketWorld.width - 320)
     );
 
     const targetY = Math.max(
       marketWorld.y,
-      Math.min(
-        player.y - 90,
-        marketWorld.y + marketWorld.height - 180
-      )
+      Math.min(player.y - 90, marketWorld.height - 180)
     );
 
     camera.x += (targetX - camera.x) * Math.min(1, deltaTime * 7);
     camera.y += (targetY - camera.y) * Math.min(1, deltaTime * 7);
   }
 
-function drawTree(ctx, x, y) {
-  ctx.fillStyle = "#493a2c";
-  ctx.fillRect(x - 4, y + 8, 8, 20);
+  function draw(ctx, time) {
+    function drawBuilding(x, y, width, height, wallColor, roofColor) {
+      // Roof and shadow
+      ctx.fillStyle = "#302820";
+      ctx.fillRect(x - 4, y - 5, width + 8, 22);
 
-  ctx.fillStyle = "#354733";
-  ctx.fillRect(x - 13, y - 4, 26, 18);
-  ctx.fillRect(x - 9, y - 12, 18, 10);
-}
+      ctx.fillStyle = roofColor;
+      ctx.fillRect(x, y, width, 15);
+      ctx.fillRect(x + 5, y - 4, width - 10, 5);
 
- function draw(ctx, time) {
-  function drawBuilding(x, y, width, height, wallColor, roofColor) {
-    // Roof and shadow.
-    ctx.fillStyle = "#302820";
-    ctx.fillRect(x - 4, y - 5, width + 8, 22);
+      // Timber walls
+      ctx.fillStyle = wallColor;
+      ctx.fillRect(x + 4, y + 15, width - 8, height - 15);
 
-    ctx.fillStyle = roofColor;
-    ctx.fillRect(x, y, width, 15);
-    ctx.fillRect(x + 5, y - 4, width - 10, 5);
+      ctx.fillStyle = "#48392c";
+      ctx.fillRect(x + 9, y + 18, 3, height - 22);
+      ctx.fillRect(x + width - 13, y + 18, 3, height - 22);
 
-    // Timber walls.
-    ctx.fillStyle = wallColor;
-    ctx.fillRect(x + 4, y + 15, width - 8, height - 15);
+      // Door and windows
+      ctx.fillStyle = "#352820";
+      ctx.fillRect(x + width / 2 - 7, y + height - 25, 14, 25);
 
-    ctx.fillStyle = "#48392c";
-    ctx.fillRect(x + 9, y + 18, 3, height - 22);
-    ctx.fillRect(x + width - 13, y + 18, 3, height - 22);
-
-    // Door and windows.
-    ctx.fillStyle = "#352820";
-    ctx.fillRect(x + width / 2 - 7, y + height - 25, 14, 25);
-
-    ctx.fillStyle = "#c0a16d";
-    ctx.fillRect(x + 13, y + 25, 13, 12);
-    ctx.fillRect(x + width - 26, y + 25, 13, 12);
-  }
-
-  function drawVillager(x, y, coatColor) {
-    ctx.fillStyle = "#c99a70";
-    ctx.fillRect(x - 3, y - 10, 6, 6);
-
-    ctx.fillStyle = "#352820";
-    ctx.fillRect(x - 4, y - 12, 8, 3);
-
-    ctx.fillStyle = coatColor;
-    ctx.fillRect(x - 5, y - 4, 10, 11);
-
-    ctx.fillStyle = "#302820";
-    ctx.fillRect(x - 4, y + 7, 3, 4);
-    ctx.fillRect(x + 1, y + 7, 3, 4);
-  }
-
-  // Grass and the compact town square.
-  ctx.fillStyle = "#566044";
-  ctx.fillRect(0, 0, marketWorld.width, marketWorld.height);
-
-  ctx.fillStyle = "#77705d";
-  ctx.fillRect(125, 105, 420, 245);
-
-  // Uneven square stones.
-  const stoneColors = ["#827a65", "#746d5c", "#8b8068", "#706a59"];
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 12; col++) {
-      const x = 133 + col * 34 + (row % 2) * 12;
-      const y = 112 + row * 29;
-
-      ctx.fillStyle = stoneColors[(row + col) % stoneColors.length];
-      ctx.fillRect(x, y, 30, 24);
+      ctx.fillStyle = "#c0a16d";
+      ctx.fillRect(x + 13, y + 25, 13, 12);
+      ctx.fillRect(x + width - 26, y + 25, 13, 12);
     }
+
+    function drawVillager(x, y, coatColor) {
+      ctx.fillStyle = "#c99a70";
+      ctx.fillRect(x - 3, y - 10, 6, 6);
+
+      ctx.fillStyle = "#352820";
+      ctx.fillRect(x - 4, y - 12, 8, 3);
+
+      ctx.fillStyle = coatColor;
+      ctx.fillRect(x - 5, y - 4, 10, 11);
+
+      ctx.fillStyle = "#302820";
+      ctx.fillRect(x - 4, y + 7, 3, 4);
+      ctx.fillRect(x + 1, y + 7, 3, 4);
+    }
+
+    // Grass and market square
+    ctx.fillStyle = "#566044";
+    ctx.fillRect(0, 0, marketWorld.width, marketWorld.height);
+
+    ctx.fillStyle = "#77705d";
+    ctx.fillRect(125, 105, 420, 245);
+
+    // Uneven square stones
+    const stoneColors = ["#827a65", "#746d5c", "#8b8068", "#706a59"];
+
+    for (let row = 0; row < 8; row++) {
+      for (let col = 0; col < 12; col++) {
+        const x = 133 + col * 34 + (row % 2) * 12;
+        const y = 112 + row * 29;
+
+        ctx.fillStyle = stoneColors[(row + col) % stoneColors.length];
+        ctx.fillRect(x, y, 30, 24);
+      }
+    }
+
+    // Road through the square toward the cabin
+    ctx.strokeStyle = "#806848";
+    ctx.lineWidth = 34;
+    ctx.lineCap = "square";
+    ctx.beginPath();
+    ctx.moveTo(195, 315);
+    ctx.lineTo(225, 260);
+    ctx.lineTo(345, 260);
+    ctx.lineTo(430, 205);
+    ctx.lineTo(cabinTarget.x, cabinTarget.y + 20);
+    ctx.stroke();
+
+    // Meetinghouse on the western side of the square
+    drawBuilding(42, 75, 112, 94, "#66543f", "#40352d");
+
+    // Meetinghouse tower
+    ctx.fillStyle = "#40352d";
+    ctx.fillRect(80, 42, 38, 36);
+    ctx.fillRect(87, 28, 24, 16);
+    ctx.fillRect(94, 16, 10, 14);
+
+    // Pillory scaffold and wooden steps
+    ctx.fillStyle = "#443326";
+    ctx.fillRect(159, 210, 80, 8);
+    ctx.fillRect(167, 218, 5, 18);
+    ctx.fillRect(226, 218, 5, 18);
+    ctx.fillRect(151, 236, 28, 5);
+    ctx.fillRect(145, 241, 34, 5);
+
+    // Pillory frame
+    ctx.fillStyle = "#5a412c";
+    ctx.fillRect(177, 181, 5, 29);
+    ctx.fillRect(216, 181, 5, 29);
+    ctx.fillRect(177, 181, 44, 5);
+
+    ctx.fillStyle = "#29251f";
+    ctx.fillRect(188, 190, 20, 4);
+    ctx.fillRect(196, 185, 4, 14);
+
+    // Buildings surrounding the square
+    drawBuilding(170, 28, 94, 74, "#755b43", "#49372c");
+    drawBuilding(278, 22, 98, 80, "#806447", "#46372d");
+    drawBuilding(390, 30, 102, 72, "#705940", "#49372c");
+    drawBuilding(500, 48, 104, 78, "#806447", "#49372c");
+
+    drawBuilding(22, 287, 105, 86, "#755b43", "#49372c");
+    drawBuilding(143, 330, 104, 68, "#806447", "#46372d");
+    drawBuilding(386, 342, 108, 66, "#705940", "#49372c");
+    drawBuilding(510, 284, 104, 88, "#806447", "#49372c");
+
+    // Market stalls
+    const stalls = [
+      { x: 285, y: 145, color: "#8f4938" },
+      { x: 350, y: 152, color: "#6c5840" },
+      { x: 415, y: 137, color: "#7c3f37" }
+    ];
+
+    for (const stall of stalls) {
+      ctx.fillStyle = "#493a2c";
+      ctx.fillRect(stall.x, stall.y + 19, 48, 25);
+
+      ctx.fillStyle = stall.color;
+      ctx.fillRect(stall.x - 3, stall.y, 54, 17);
+
+      ctx.fillStyle = "#d2b57c";
+      ctx.fillRect(stall.x + 9, stall.y, 7, 17);
+      ctx.fillRect(stall.x + 31, stall.y, 7, 17);
+
+      ctx.fillStyle = "#c1a06c";
+      ctx.fillRect(stall.x - 3, stall.y + 17, 54, 4);
+    }
+
+    // Hester's cabin at the far end of the road
+    drawBuilding(
+      cabinTarget.x - 30,
+      cabinTarget.y - 15,
+      62,
+      47,
+      "#796047",
+      "#45352b"
+    );
+
+    // Townspeople gathered around the square and scaffold
+    drawVillager(145, 208, "#514239");
+    drawVillager(132, 226, "#393c39");
+    drawVillager(250, 199, "#57433c");
+    drawVillager(258, 221, "#3f493b");
+    drawVillager(325, 230, "#52463a");
+    drawVillager(375, 207, "#45443c");
+    drawVillager(465, 246, "#5a4139");
+    drawVillager(490, 225, "#45483c");
+
+    // Draw Hester above the environment
+    ctx.save();
+    ctx.translate(player.x, player.y);
+    ctx.scale(1.25, 1.25);
+    ctx.translate(-player.x, -player.y);
+    drawHester(ctx, player, time);
+    ctx.restore();
   }
-
-  // A dirt road crosses the square and continues toward Hester's cabin.
-  ctx.strokeStyle = "#806848";
-  ctx.lineWidth = 34;
-  ctx.lineCap = "square";
-  ctx.beginPath();
-  ctx.moveTo(195, 315);
-  ctx.lineTo(225, 260);
-  ctx.lineTo(345, 260);
-  ctx.lineTo(430, 205);
-  ctx.lineTo(cabinTarget.x, cabinTarget.y + 20);
-  ctx.stroke();
-
-  // Meetinghouse on the western side of the square.
-  drawBuilding(42, 75, 112, 94, "#66543f", "#40352d");
-
-  // Meetinghouse tower and roof.
-  ctx.fillStyle = "#40352d";
-  ctx.fillRect(80, 42, 38, 36);
-  ctx.fillRect(87, 28, 24, 16);
-  ctx.fillRect(94, 16, 10, 14);
-
-  // Pillory scaffold, near the meetinghouse eaves.
-  ctx.fillStyle = "#443326";
-  ctx.fillRect(159, 210, 80, 8);  // raised platform
-  ctx.fillRect(167, 218, 5, 18);  // supports
-  ctx.fillRect(226, 218, 5, 18);
-  ctx.fillRect(151, 236, 28, 5);  // wooden steps
-  ctx.fillRect(145, 241, 34, 5);
-
-  // Pillory frame above the platform.
-  ctx.fillStyle = "#5a412c";
-  ctx.fillRect(177, 181, 5, 29);
-  ctx.fillRect(216, 181, 5, 29);
-  ctx.fillRect(177, 181, 44, 5);
-
-  ctx.fillStyle = "#29251f";
-  ctx.fillRect(188, 190, 20, 4);
-  ctx.fillRect(196, 185, 4, 14);
-
-  // Close rows of timber buildings around the square.
-  drawBuilding(170, 28, 94, 74, "#755b43", "#49372c");
-  drawBuilding(278, 22, 98, 80, "#806447", "#46372d");
-  drawBuilding(390, 30, 102, 72, "#705940", "#49372c");
-  drawBuilding(500, 48, 104, 78, "#806447", "#49372c");
-
-  drawBuilding(22, 287, 105, 86, "#755b43", "#49372c");
-  drawBuilding(143, 330, 104, 68, "#806447", "#46372d");
-  drawBuilding(386, 342, 108, 66, "#705940", "#49372c");
-  drawBuilding(510, 284, 104, 88, "#806447", "#49372c");
-
-  // Market stalls grouped along the edge of the square.
-  const stalls = [
-    { x: 285, y: 145, color: "#8f4938" },
-    { x: 350, y: 152, color: "#6c5840" },
-    { x: 415, y: 137, color: "#7c3f37" }
-  ];
-
-  for (const stall of stalls) {
-    ctx.fillStyle = "#493a2c";
-    ctx.fillRect(stall.x, stall.y + 19, 48, 25);
-
-    ctx.fillStyle = stall.color;
-    ctx.fillRect(stall.x - 3, stall.y, 54, 17);
-
-    ctx.fillStyle = "#d2b57c";
-    ctx.fillRect(stall.x + 9, stall.y, 7, 17);
-    ctx.fillRect(stall.x + 31, stall.y, 7, 17);
-
-    ctx.fillStyle = "#c1a06c";
-    ctx.fillRect(stall.x - 3, stall.y + 17, 54, 4);
-  }
-
-  // A small cabin marks the far end of the road.
-  drawBuilding(
-    cabinTarget.x - 30,
-    cabinTarget.y - 15,
-    62,
-    47,
-    "#796047",
-    "#45352b"
-  );
-
-  // Townspeople gathered near the market and scaffold.
-  drawVillager(145, 208, "#514239");
-  drawVillager(132, 226, "#393c39");
-  drawVillager(250, 199, "#57433c");
-  drawVillager(258, 221, "#3f493b");
-  drawVillager(325, 230, "#52463a");
-  drawVillager(375, 207, "#45443c");
-  drawVillager(465, 246, "#5a4139");
-  drawVillager(490, 225, "#45483c");
-
-  // Hester is drawn last so she stays visible above the scene art.
-  ctx.save();
-  ctx.translate(player.x, player.y);
-  ctx.scale(1.25, 1.25);
-  ctx.translate(-player.x, -player.y);
-  drawHester(ctx, player, time);
-  ctx.restore();
-}
 
   function exit() {
     collisionsSystem.clear();
