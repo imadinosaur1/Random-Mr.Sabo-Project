@@ -174,6 +174,57 @@ export function createPrisonScene({
       ctx.fillStyle = "#484438";
       ctx.fillRect(x + 3, y + 22, 45, 2);
     }
+      // Damp, mossy patches along the base of the wall.
+  ctx.fillStyle = "#3b4435";
+  ctx.fillRect(42, 82, 28, 5);
+  ctx.fillRect(51, 78, 13, 4);
+  ctx.fillRect(575, 84, 24, 5);
+  ctx.fillRect(584, 80, 11, 4);
+
+  // A few cracks in the old stonework.
+  ctx.strokeStyle = "#292c27";
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(246, 25);
+  ctx.lineTo(241, 34);
+  ctx.lineTo(247, 40);
+  ctx.lineTo(238, 51);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(403, 61);
+  ctx.lineTo(410, 68);
+  ctx.lineTo(405, 77);
+  ctx.stroke();
+
+  // Soft light falling from the barred window.
+  ctx.fillStyle = "rgba(218, 195, 139, 0.10)";
+  ctx.fillRect(468, 84, 82, 8);
+  ctx.fillRect(454, 92, 105, 10);
+  ctx.fillRect(441, 102, 128, 12);
+
+  // A few pieces of straw beside the cot.
+  ctx.strokeStyle = "#a09169";
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(219, 250);
+  ctx.lineTo(229, 246);
+  ctx.moveTo(235, 258);
+  ctx.lineTo(245, 254);
+  ctx.moveTo(213, 264);
+  ctx.lineTo(223, 261);
+  ctx.stroke();
+
+  // Scuffs on the floor near the doorway.
+  ctx.strokeStyle = "#403c34";
+  ctx.beginPath();
+  ctx.moveTo(112, 204);
+  ctx.lineTo(128, 207);
+  ctx.moveTo(119, 212);
+  ctx.lineTo(135, 210);
+  ctx.stroke();
   }
 
   // Barred window.
