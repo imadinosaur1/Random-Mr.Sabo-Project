@@ -60,6 +60,49 @@ export function createMarketScene({
     camera.y += (targetY - camera.y) * Math.min(1, deltaTime * 7);
   }
 
+  function drawStall(ctx, x, y, awningColor) {
+  ctx.fillStyle = "#493a2c";
+  ctx.fillRect(x, y + 20, 58, 28);
+
+  ctx.fillStyle = "#c1a06c";
+  ctx.fillRect(x - 4, y + 16, 66, 5);
+
+  ctx.fillStyle = awningColor;
+  ctx.fillRect(x - 4, y, 66, 16);
+
+  ctx.fillStyle = "#d2b57c";
+  ctx.fillRect(x + 8, y, 8, 16);
+  ctx.fillRect(x + 32, y, 8, 16);
+  ctx.fillRect(x + 52, y, 8, 16);
+}
+
+function drawTree(ctx, x, y) {
+  ctx.fillStyle = "#493a2c";
+  ctx.fillRect(x - 4, y + 8, 8, 20);
+
+  ctx.fillStyle = "#354733";
+  ctx.fillRect(x - 13, y - 4, 26, 18);
+  ctx.fillRect(x - 9, y - 12, 18, 10);
+}
+
+function drawCabin(ctx, x, y) {
+  ctx.fillStyle = "rgba(20, 22, 16, 0.25)";
+  ctx.fillRect(x - 34, y + 26, 76, 8);
+
+  ctx.fillStyle = "#796047";
+  ctx.fillRect(x - 28, y - 10, 62, 42);
+
+  ctx.fillStyle = "#45352b";
+  ctx.fillRect(x - 36, y - 18, 78, 12);
+  ctx.fillRect(x - 28, y - 24, 62, 8);
+
+  ctx.fillStyle = "#352820";
+  ctx.fillRect(x - 5, y + 8, 15, 24);
+
+  ctx.fillStyle = "#d1b77b";
+  ctx.fillRect(x + 16, y, 10, 10);
+}
+
   function draw(ctx, time) {
   // Market ground.
   ctx.fillStyle = "#566044";
