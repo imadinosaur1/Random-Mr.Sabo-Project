@@ -43,6 +43,14 @@ export function createPrisonScene({
     wall: 18,
     backWallHeight: 86
   };
+
+  const floor = {
+  x: ROOM.x + ROOM.wall,
+  y: ROOM.y + ROOM.backWallHeight,
+  width: ROOM.width - ROOM.wall * 2,
+  height: ROOM.height - ROOM.backWallHeight - ROOM.wall
+};
+
   
    const prisonObstacles = [
   {
@@ -103,13 +111,6 @@ const medicineBottle = {
 };
 
   const interactables = [chillingworth, medicineBottle];
-
-const floor = {
-  x: ROOM.x + ROOM.wall,
-  y: ROOM.y + ROOM.backWallHeight,
-  width: ROOM.width - ROOM.wall * 2,
-  height: ROOM.height - ROOM.backWallHeight - ROOM.wall
-};
 
   function enter() {
     player.x = 230;
