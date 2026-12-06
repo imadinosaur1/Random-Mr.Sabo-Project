@@ -113,8 +113,8 @@ const medicineBottle = {
   const interactables = [chillingworth, medicineBottle];
 
   function enter() {
-    player.x = 230;
-    player.y = 258;
+    player.x = 260;
+    player.y = 260;
     player.moving = false;
 
     camera.x = player.x - 160;
