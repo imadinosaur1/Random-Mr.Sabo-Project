@@ -64,6 +64,8 @@ function updateCamera(deltaTime) {
 
   camera.x += (targetX - camera.x) * Math.min(1, deltaTime * 7);
   camera.y += (targetY - camera.y) * Math.min(1, deltaTime * 7);
+
+  console.log("camera:", camera.x, camera.y, "player:", player.x, player.y);
 }
 
 function update(deltaTime) {
