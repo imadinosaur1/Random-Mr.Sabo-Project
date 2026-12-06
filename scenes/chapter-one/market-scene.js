@@ -45,6 +45,16 @@ export function createMarketScene({
 
     //govenor's house
     { x: 660, y: 110, width: 145, height: 104 },
+    
+    // Garden fence, leaving the gate open from x=710 to x=750
+{ x: 645, y: 235, width: 65, height: 4 },
+{ x: 750, y: 235, width: 70, height: 4 },
+{ x: 645, y: 235, width: 4, height: 36 },
+{ x: 816, y: 235, width: 4, height: 36 },
+{ x: 645, y: 267, width: 175, height: 4 },
+
+// Fruit tree trunk
+{ x: 790, y: 225, width: 6, height: 22 },
   ];
 
   const cabinTarget = {
@@ -188,30 +198,35 @@ ctx.fillRect(692, 136, 3, 3);
 ctx.fillRect(745, 131, 3, 3);
 ctx.fillRect(777, 137, 3, 3);
 
-// A side street leading toward the mansion.
+// Short branch from the main path to the Governor's house.
 ctx.strokeStyle = "#806848";
 ctx.lineWidth = 20;
+ctx.lineCap = "butt";
+ctx.lineJoin = "round";
 ctx.beginPath();
-ctx.moveTo(485, 275);
-ctx.lineTo(575, 255);
-ctx.lineTo(640, 235);
-ctx.lineTo(730, 225);
+ctx.moveTo(640, 280); // junction on the main cabin path
+ctx.lineTo(690, 260);
+ctx.lineTo(732, 225); // just outside the mansion entrance
 ctx.stroke();
 
-// Garden fence and a fruit tree beside the house.
+// Garden fence, moved up with an opening for the side path.
 ctx.fillStyle = "#493a2c";
-ctx.fillRect(645, 280, 175, 4);
-ctx.fillRect(645, 280, 4, 36);
-ctx.fillRect(816, 280, 4, 36);
-ctx.fillRect(645, 312, 175, 4);
+ctx.fillRect(645, 235, 65, 4);
+ctx.fillRect(750, 235, 70, 4);
+ctx.fillRect(645, 235, 4, 36);
+ctx.fillRect(816, 235, 4, 36);
+ctx.fillRect(645, 267, 175, 4);
 
+// Fruit tree, moved up with the garden.
 ctx.fillStyle = "#574633";
-ctx.fillRect(790, 270, 6, 22);
+ctx.fillRect(790, 225, 6, 22);
+
 ctx.fillStyle = "#3b5938";
-ctx.fillRect(780, 258, 26, 18);
+ctx.fillRect(780, 213, 26, 18);
+
 ctx.fillStyle = "#9b6545";
-ctx.fillRect(785, 263, 4, 4);
-ctx.fillRect(798, 269, 4, 4);
+ctx.fillRect(785, 218, 4, 4);
+ctx.fillRect(798, 224, 4, 4);
 
     // Uneven square stones
     const stoneColors = ["#827a65", "#746d5c", "#8b8068", "#706a59"];
