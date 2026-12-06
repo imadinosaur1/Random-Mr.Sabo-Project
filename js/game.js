@@ -228,6 +228,8 @@ function frame(time) {
     drawGame(time);
   }
 }
+
+requestAnimationFrame(frame);
 }
 
 window.addEventListener("keydown", (event) => {
