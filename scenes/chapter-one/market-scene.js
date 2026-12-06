@@ -44,7 +44,7 @@ export function createMarketScene({
     { x: 18, y: 180, width: 88, height: 68 },
 
     //govenor's house
-    { x: 660, y: 155, width: 145, height: 104 }
+    { x: 660, y: 110, width: 145, height: 104 },
   ];
 
   const cabinTarget = {
@@ -157,13 +157,15 @@ drawBuilding(18, 180, 88, 68, "#51483b", "#302d28");
 ctx.fillStyle = "#29251f";
 ctx.fillRect(53, 220, 18, 28);
 
-// Rosebush beside the prison door.
+// Rosebush on the ground beside the prison door.
 ctx.fillStyle = "#315039";
-ctx.fillRect(38, 228, 18, 10);
-ctx.fillRect(42, 222, 12, 8);
+ctx.fillRect(28, 257, 22, 7);
+ctx.fillRect(31, 251, 16, 7);
+ctx.fillRect(36, 247, 9, 5);
+
 ctx.fillStyle = "#a84c4b";
-ctx.fillRect(41, 224, 3, 3);
-ctx.fillRect(51, 230, 3, 3);
+ctx.fillRect(32, 250, 3, 3);
+ctx.fillRect(41, 254, 3, 3);
 
 // Short lane from the prison to the square.
 ctx.strokeStyle = "#806848";
@@ -174,26 +176,26 @@ ctx.lineTo(145, 220);
 ctx.stroke();
 
 // Governor Bellingham's mansion on a side street.
-drawBuilding(660, 155, 145, 104, "#b7aa8d", "#514235");
+drawBuilding(660, 110, 145, 104, "#b7aa8d", "#514235");
 
 // Light stucco and small glass-like highlights on the front.
 ctx.fillStyle = "#d0c5a4";
-ctx.fillRect(666, 174, 133, 13);
+ctx.fillRect(666, 129, 133, 13);
 
 ctx.fillStyle = "#e0d9bc";
-ctx.fillRect(674, 178, 3, 3);
-ctx.fillRect(692, 181, 3, 3);
-ctx.fillRect(745, 176, 3, 3);
-ctx.fillRect(777, 182, 3, 3);
+ctx.fillRect(674, 133, 3, 3);
+ctx.fillRect(692, 136, 3, 3);
+ctx.fillRect(745, 131, 3, 3);
+ctx.fillRect(777, 137, 3, 3);
 
 // A side street leading toward the mansion.
 ctx.strokeStyle = "#806848";
 ctx.lineWidth = 20;
 ctx.beginPath();
 ctx.moveTo(485, 275);
-ctx.lineTo(575, 275);
-ctx.lineTo(640, 245);
-ctx.lineTo(720, 245);
+ctx.lineTo(575, 255);
+ctx.lineTo(640, 235);
+ctx.lineTo(730, 225);
 ctx.stroke();
 
 // Garden fence and a fruit tree beside the house.
