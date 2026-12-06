@@ -180,6 +180,32 @@ wrappedLines.slice(0, 3).forEach((line, index) => {
 ctx.fillStyle = "#bdb49b";
 ctx.font = "7px monospace";
 ctx.fillText("ENTER / CLICK: CONTINUE", 24, 166);
+
+ctx.save();
+ctx.globalAlpha = 1;
+
+// Background
+ctx.fillStyle = "rgba(15, 17, 15, 0.72)";
+ctx.fillRect(16, 111, 288, 65);
+
+// Speaker name
+ctx.fillStyle = "#ff6b60";
+ctx.font = "bold 9px monospace";
+ctx.textBaseline = "top";
+ctx.fillText(page.speaker, 24, 118);
+
+// Dialogue
+ctx.fillStyle = "#fff2d2";
+ctx.font = "8px monospace";
+ctx.fillText(page.lines[0] ?? "", 24, 133);
+ctx.fillText(page.lines[1] ?? "", 24, 143);
+
+// Continue prompt
+ctx.fillStyle = "#bdb49b";
+ctx.font = "7px monospace";
+ctx.fillText("ENTER / CLICK: CONTINUE", 24, 166);
+
+ctx.restore();
   }
 
   return {
