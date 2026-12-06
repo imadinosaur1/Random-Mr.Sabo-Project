@@ -230,7 +230,7 @@ player.y = clamp(player.y, 17, world.height - 17);
     if (!dialogueSystem.active) {
       updatePlayer(deltaTime);
       interactionSystem.update(player, keys.has("e"));
-      updateCamera(deltaTime);
+     prisonScene.update(deltaTime);
     }
 
     drawGame(time);
