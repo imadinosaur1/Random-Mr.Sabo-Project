@@ -1,0 +1,175 @@
+import { drawHester } from "../../components/sprite.js";
+
+export function createCabinCutscene(canvas) {
+  const pages = [
+    {
+      speaker: "NARRATOR",
+      lines: [
+        "Years pass at the lonely cottage by the shore.",
+        "Pearl is now seven years old."
+      ]
+    },
+    {
+      speaker: "PEARL",
+      lines: [
+        "Mother, why do you wear the scarlet letter?"
+      ]
+    },
+    {
+      speaker: "NARRATOR",
+      lines: [
+        "Pearl is bright, curious, and unlike the other children."
+      ]
+    },
+    {
+      speaker: "NARRATOR",
+      lines: [
+        "Hester hears that the town's leaders may take Pearl from her."
+      ]
+    },
+    {
+      speaker: "HESTER",
+      lines: [
+        "I will speak to Governor Bellingham.",
+        "I will ask him to let you stay with me."
+      ]
+    }
+  ];
+
+  let pageIndex = 0;
+  let advanceRequested = false;
+  let isActive = false;
+  let finished = false;
+
+  function handleKeyDown(event) {
+    if (!isActive) return;
+
+    if (["Enter", " ", "ArrowRight"].includes(event.key)) {
+      event.preventDefault();
+      advanceRequested = true;
+    }
+  }
+
+  function handlePointerDown() {
+    if (isActive) advanceRequested = true;
+  }
+
+  function start() {
+    pageIndex = 0;
+    advanceRequested = false;
+    finished = false;
+    isActive = true;
+
+    window.addEventListener("keydown", handleKeyDown);
+    canvas.addEventListener("pointerdown", handlePointerDown);
+  }
+
+  function update() {
+    if (!isActive || !advanceRequested) return;
+
+    advanceRequested = false;
+    pageIndex++;
+
+    if (pageIndex >= pages.length) {
+      isActive = false;
+      finished = true;
+      window.removeEventListener("keydown", handleKeyDown);
+      canvas.removeEventListener("pointerdown", handlePointerDown);
+    }
+  }
+
+  function drawPearl(ctx, x, y) {
+    // Hair and face
+    ctx.fillStyle = "#70482f";
+    ctx.fillRect(x - 7, y - 19, 14, 12);
+
+    ctx.fillStyle = "#d5a77e";
+    ctx.fillRect(x - 4, y - 15, 8, 8);
+
+    // Bright dress
+    ctx.fillStyle = "#a52f3b";
+    ctx.fillRect(x - 7, y - 7, 14, 18);
+    ctx.fillRect(x - 9, y + 1, 18, 8);
+
+    // Shoes
+    ctx.fillStyle = "#302820";
+    ctx.fillRect(x - 6, y + 11, 5, 4);
+    ctx.fillRect(x + 2, y + 11, 5, 4);
+  }
+
+  function draw(ctx, time) {
+    ctx.clearRect(0, 0, 320, 180);
+
+    // Cottage walls and floor
+    ctx.fillStyle = "#51483b";
+    ctx.fillRect(0, 0, 320, 112);
+
+    ctx.fillStyle = "#69563e";
+    ctx.fillRect(0, 112, 320, 68);
+
+    // Shore visible through the window
+    ctx.fillStyle = "#302c29";
+    ctx.fillRect(18, 17, 74, 55);
+
+    ctx.fillStyle = "#87918a";
+    ctx.fillRect(23, 22, 64, 45);
+
+    ctx.fillStyle = "#657c83";
+    ctx.fillRect(23, 45, 64, 22);
+
+    ctx.fillStyle = "#302c29";
+    ctx.fillRect(53, 22, 4, 45);
+    ctx.fillRect(23, 42, 64, 4);
+
+    // Needlework table
+    ctx.fillStyle = "#493a2c";
+    ctx.fillRect(218, 93, 76, 7);
+    ctx.fillRect(225, 100, 5, 25);
+    ctx.fillRect(281, 100, 5, 25);
+
+    // Scarlet cloth on the table
+    ctx.fillStyle = "#a52f3b";
+    ctx.fillRect(238, 84, 27, 9);
+
+    // Hester and seven-year-old Pearl
+    drawHester(ctx, {
+      x: 112,
+      y: 111,
+      moving: false,
+      facing: "down"
+    }, time);
+
+    drawPearl(ctx, 172, 112);
+
+    // Dialogue panel
+    const page = pages[pageIndex];
+
+    ctx.fillStyle = "rgba(15, 17, 15, 0.96)";
+    ctx.fillRect(0, 125, 320, 55);
+
+    ctx.fillStyle = "#ff6b60";
+    ctx.font = "bold 9px monospace";
+    ctx.textBaseline = "top";
+    ctx.fillText(page.speaker, 10, 131);
+
+    ctx.fillStyle = "#fff2d2";
+    ctx.font = "8px monospace";
+
+    page.lines.forEach((line, index) => {
+      ctx.fillText(line, 10, 145 + index * 10);
+    });
+
+    ctx.fillStyle = "#bdb49b";
+    ctx.font = "7px monospace";
+    ctx.fillText("ENTER / CLICK: CONTINUE", 190, 168);
+  }
+
+  return {
+    start,
+    update,
+    draw,
+    get finished() {
+      return finished;
+    }
+  };
+}

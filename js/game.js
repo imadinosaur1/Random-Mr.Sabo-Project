@@ -6,6 +6,7 @@ import { createDialogueSystem } from "../components/dialogue-system.js";
 import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js";
 import { createCollisionsSystem } from "../components/collisions-system.js";
 import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
+import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
 
 (() => {
   const canvas = document.querySelector("#game");
@@ -44,19 +45,24 @@ import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
   const dialogueSystem = createDialogueSystem(canvas);
   const openingScene = createOpeningScene(canvas);
   const chapterOneTransition = createChapterOneTransition(canvas);
+  const cabinCutscene = createCabinCutscene(canvas);
   const collisionsSystem = createCollisionsSystem();
 
   let gameState = "start";
   let currentChapterScene = "prison";
   let previousTime = performance.now();
 
-  const marketScene = createMarketScene({
-    player,
-    camera,
-    interactionSystem,
-    guidanceSystem,
-    collisionsSystem
-  });
+ const marketScene = createMarketScene({
+  player,
+  camera,
+  interactionSystem,
+  guidanceSystem,
+  collisionsSystem,
+  onEnterCabin: () => {
+    gameState = "cabin-cutscene";
+    cabinCutscene.start();
+  }
+});
 
   const prisonScene = createPrisonScene({
     player,
@@ -136,61 +142,56 @@ import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
   });
 
   function frame(time) {
-    const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
-    previousTime = time;
+  const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
+  previousTime = time;
 
-    if (gameState === "opening") {
-      openingScene.update();
-      openingScene.draw(ctx, time);
+  if (gameState === "opening") {
+    openingScene.update();
+    openingScene.draw(ctx, time);
 
-      if (openingScene.finished) {
-        chapterOneTransition.start();
-        gameState = "chapter-one-transition";
-      }
-    } else if (gameState === "chapter-one-transition") {
-      chapterOneTransition.update();
-      chapterOneTransition.draw(ctx);
+    if (openingScene.finished) {
+      chapterOneTransition.start();
+      gameState = "chapter-one-transition";
+    }
+  } else if (gameState === "chapter-one-transition") {
+    chapterOneTransition.update();
+    chapterOneTransition.draw(ctx);
 
-      if (chapterOneTransition.finished) {
-        currentChapterScene = "prison";
-        prisonScene.enter();
-        gameState = "playing";
-      }
-    } else if (gameState === "playing") {
-      dialogueSystem.update();
+    if (chapterOneTransition.finished) {
+      currentChapterScene = "prison";
+      prisonScene.enter();
+      gameState = "playing";
+    }
+  } else if (gameState === "cabin-cutscene") {
+    cabinCutscene.update();
+    cabinCutscene.draw(ctx, time);
 
-      if (!dialogueSystem.active) {
-        updatePlayer(deltaTime);
-        interactionSystem.update(player, keys.has("e"));
-      }
+    if (cabinCutscene.finished) {
+      marketScene.afterCabinCutscene();
+      currentChapterScene = "market";
+      gameState = "playing";
+    }
+  } else if (gameState === "playing") {
+    dialogueSystem.update();
 
+    if (!dialogueSystem.active) {
+      updatePlayer(deltaTime);
+      interactionSystem.update(player, keys.has("e"));
+    }
+
+    // Interacting with the cabin changes gameState, so don't draw
+    // the market again in the same frame.
+    if (gameState === "playing") {
       const activeScene =
         currentChapterScene === "prison" ? prisonScene : marketScene;
 
       activeScene.update(deltaTime);
       drawGame(time);
     }
-
-    requestAnimationFrame(frame);
   }
 
-  window.addEventListener("keydown", (event) => {
-    const key = event.key.toLowerCase();
-
-    if (key.startsWith("arrow") || key === " ") {
-      event.preventDefault();
-    }
-
-    keys.add(key);
-  });
-
-  window.addEventListener("keyup", (event) => {
-    keys.delete(event.key.toLowerCase());
-  });
-
-  window.addEventListener("blur", () => {
-    keys.clear();
-  });
-
   requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
 })();

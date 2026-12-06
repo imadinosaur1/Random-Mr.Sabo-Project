@@ -5,7 +5,8 @@ export function createMarketScene({
   camera,
   interactionSystem,
   guidanceSystem,
-  collisionsSystem
+  collisionsSystem,
+    onEnterCabin = () => {}
 }) {
   const marketWorld = {
     x: 0,
@@ -47,24 +48,35 @@ export function createMarketScene({
     { x: 660, y: 110, width: 145, height: 104 },
 
     // Garden fence, leaving the gate open from x=710 to x=750
-{ x: 645, y: 235, width: 65, height: 4 },
-{ x: 750, y: 235, width: 70, height: 4 },
-{ x: 645, y: 235, width: 4, height: 36 },
-{ x: 816, y: 235, width: 4, height: 36 },
-{ x: 645, y: 267, width: 175, height: 4 },
+    { x: 645, y: 235, width: 65, height: 4 },
+    { x: 750, y: 235, width: 70, height: 4 },
+    { x: 645, y: 235, width: 4, height: 36 },
+    { x: 816, y: 235, width: 4, height: 36 },
+    { x: 645, y: 267, width: 175, height: 4 },
 
-// Fruit tree trunk
-{ x: 790, y: 225, width: 6, height: 22 },
+    // Fruit tree trunk
+    { x: 790, y: 225, width: 6, height: 22 },
 
-// Water beyond the shoreline
-{ x: 0, y: 515, width: marketWorld.width, height: marketWorld.height - 515 }
+    // Water beyond the shoreline
+    { x: 0, y: 515, width: marketWorld.width, height: marketWorld.height - 515 },
+
+    // In marketObstacles, use this for the cabin:
+    { x: 820, y: 415, width: 62, height: 47 }
   ];
 
-  const cabinTarget = {
-    id: "hester-cabin",
-    x: 850,
-    y: 470
-  };
+ const cabinTarget = {
+  id: "hester-cabin",
+  x: 850,
+  y: 470,
+  label: "Enter Hester's cabin",
+  onInteract: onEnterCabin
+};
+
+const governorHouseTarget = {
+  id: "governor-house",
+  x: 732,
+  y: 225
+};
 
   function enter() {
     // Place Hester in the square, outside the scaffold and stalls.
@@ -85,13 +97,23 @@ export function createMarketScene({
     collisionsSystem.clear();
     collisionsSystem.setObstacles(marketObstacles);
 
-    interactionSystem.setTargets([]);
+    interactionSystem.setTargets([cabinTarget]);
     guidanceSystem.setTargets([cabinTarget]);
     guidanceSystem.setObjective({
       id: "follow-path-to-cabin",
       text: "Follow the path to Hester's cabin",
       targetId: "hester-cabin"
     });
+
+    function afterCabinCutscene() {
+  interactionSystem.setTargets([]);
+  guidanceSystem.setTargets([governorHouseTarget]);
+  guidanceSystem.setObjective({
+    id: "visit-governor",
+    text: "Go to Governor Bellingham's house",
+    targetId: "governor-house"
+  });
+}
   }
 
   function update(deltaTime) {
@@ -321,13 +343,13 @@ ctx.fillRect(798, 224, 4, 4);
 
     // Hester's cabin at the far end of the road
     drawBuilding(
-      cabinTarget.x - 30,
-      cabinTarget.y - 15,
-      62,
-      47,
-      "#796047",
-      "#45352b"
-    );
+  cabinTarget.x - 30,
+  cabinTarget.y - 55,
+  62,
+  47,
+  "#796047",
+  "#45352b"
+);
 
     // Townspeople gathered around the square and scaffold
     drawVillager(145, 208, "#514239");
@@ -356,6 +378,7 @@ ctx.fillRect(798, 224, 4, 4);
     enter,
     update,
     draw,
-    exit
+    exit,
+    afterCabinCutscene
   };
 }
