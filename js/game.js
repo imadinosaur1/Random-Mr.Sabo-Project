@@ -11,6 +11,7 @@ import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
 import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
 import { createChapterTwoOpening } from "../scenes/chapter-two/opening-cutscene.js";
 import { createMinisterDeclineCutscene } from "../scenes/chapter-two/minister-decline-cutscene.js";
+import { createMidnightScaffoldCutscene } from "../scenes/chapter-two/midnight-scaffold-cutscene.js";
 
 (() => {
   const canvas = document.querySelector("#game");
@@ -54,6 +55,7 @@ import { createMinisterDeclineCutscene } from "../scenes/chapter-two/minister-de
   const governorScene = createGovernorScene(canvas);
   const chapterTwoOpening = createChapterTwoOpening(canvas);
   const ministerDeclineCutscene = createMinisterDeclineCutscene(canvas);
+  const midnightScaffoldCutscene = createMidnightScaffoldCutscene(canvas);
   const collisionsSystem = createCollisionsSystem();
 
   let gameState = "start";
@@ -75,6 +77,11 @@ import { createMinisterDeclineCutscene } from "../scenes/chapter-two/minister-de
     governorScene.start();
   }
 });
+
+onEnterMidnightScaffold: () => {
+  gameState = "midnight-scaffold-cutscene";
+  midnightScaffoldCutscene.start();
+}
 
   const prisonScene = createPrisonScene({
     player,
@@ -192,49 +199,54 @@ function frame(time) {
       gameState = "chapter-two-transition";
     }
   } else if (gameState === "chapter-two-transition") {
-  chapterTwoTransition.update();
-  chapterTwoTransition.draw(ctx, time);
+    chapterTwoTransition.update();
+    chapterTwoTransition.draw(ctx, time);
 
-  if (chapterTwoTransition.finished) {
-    chapterTwoOpening.start();
-    gameState = "chapter-two-opening";
+    if (chapterTwoTransition.finished) {
+      chapterTwoOpening.start();
+      gameState = "chapter-two-opening";
+    }
+  } else if (gameState === "chapter-two-opening") {
+    chapterTwoOpening.update();
+    chapterTwoOpening.draw(ctx, time);
+
+    if (chapterTwoOpening.finished) {
+      ministerDeclineCutscene.start();
+      gameState = "chapter-two-minister-cutscene";
+    }
+  } else if (gameState === "chapter-two-minister-cutscene") {
+    ministerDeclineCutscene.update();
+    ministerDeclineCutscene.draw(ctx, time);
+
+    if (ministerDeclineCutscene.finished) {
+      currentChapterScene = "market";
+      marketScene.enterNightWalk();
+      gameState = "playing";
+    }
+  } else if (gameState === "midnight-scaffold-cutscene") {
+    midnightScaffoldCutscene.update();
+    midnightScaffoldCutscene.draw(ctx, time);
+
+    // The final meteor-lit image remains visible when the cutscene finishes.
+  } else if (gameState === "playing") {
+    dialogueSystem.update();
+
+    if (!dialogueSystem.active) {
+      updatePlayer(deltaTime);
+      interactionSystem.update(player, keys.has("e"));
+    }
+
+    // An interaction may have started a cutscene.
+    if (gameState === "playing") {
+      const activeScene =
+        currentChapterScene === "prison" ? prisonScene : marketScene;
+
+      activeScene.update(deltaTime);
+      drawGame(time);
+    }
   }
-} else if (gameState === "chapter-two-opening") {
-  chapterTwoOpening.update();
-  chapterTwoOpening.draw(ctx, time);
 
-  if (chapterTwoOpening.finished) {
-    ministerDeclineCutscene.start();
-    gameState = "chapter-two-minister-cutscene";
-  }
-} else if (gameState === "chapter-two-minister-cutscene") {
-  ministerDeclineCutscene.update();
-  ministerDeclineCutscene.draw(ctx, time);
-
-  
-  if (ministerDeclineCutscene.finished) {
-    currentChapterScene = "market";
-    marketScene.enterNightWalk();
-    gameState = "playing";
-  }
-} else if (gameState === "playing") {
-  dialogueSystem.update();
-
-  if (!dialogueSystem.active) {
-    updatePlayer(deltaTime);
-    interactionSystem.update(player, keys.has("e"));
-  }
-
-  if (gameState === "playing") {
-    const activeScene =
-      currentChapterScene === "prison" ? prisonScene : marketScene;
-
-    activeScene.update(deltaTime);
-    drawGame(time);
-  }
-}
-
-requestAnimationFrame(frame);
+  requestAnimationFrame(frame);
 }
 
 window.addEventListener("keydown", (event) => {

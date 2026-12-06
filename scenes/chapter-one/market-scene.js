@@ -9,8 +9,9 @@ export function createMarketScene({
   interactionSystem,
   guidanceSystem,
   collisionsSystem,
-    onEnterCabin = () => {},
-    onEnterGovernorHouse = () => {}
+  onEnterCabin = () => {},
+  onEnterGovernorHouse = () => {},
+  onEnterMidnightScaffold = () => {}
 }) {
   const marketWorld = {
     x: 0,
@@ -81,13 +82,18 @@ const governorHouseTarget = {
   onInteract: onEnterGovernorHouse
 };
 
-let nightWalkMode = false;
-
 const nightScaffoldTarget = {
   id: "night-scaffold",
   x: 200,
-  y: 255
+  y: 255,
+  label: "Examine the scaffold",
+  onInteract: () => {
+    player.moving = false;
+    onEnterMidnightScaffold();
+  }
 };
+
+let nightWalkMode = false;
 
 function afterCabinCutscene() {
   interactionSystem.setTargets([governorHouseTarget]);
@@ -130,7 +136,7 @@ function enterNightWalk() {
   collisionsSystem.clear();
   collisionsSystem.setObstacles(marketObstacles);
 
-  interactionSystem.setTargets([]);
+ interactionSystem.setTargets([nightScaffoldTarget]);
   guidanceSystem.setTargets([nightScaffoldTarget]);
   guidanceSystem.setObjective({
     id: "walk-to-scaffold-at-night",
