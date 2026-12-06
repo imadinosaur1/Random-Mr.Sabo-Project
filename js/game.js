@@ -218,6 +218,7 @@ function frame(time) {
     gameState = "playing";
   }
 } else if (gameState === "playing") {
+  dialogueSystem.update();
 
   if (!dialogueSystem.active) {
     updatePlayer(deltaTime);
