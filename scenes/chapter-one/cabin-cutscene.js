@@ -148,6 +148,8 @@ export function createCabinCutscene(canvas) {
     // Dialogue textbox
     ctx.save();
     ctx.globalAlpha = 1;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
 
     ctx.fillStyle = "rgba(15, 17, 15, 0.72)";
     ctx.fillRect(16, 111, 288, 65);
