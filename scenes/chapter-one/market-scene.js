@@ -6,7 +6,8 @@ export function createMarketScene({
   interactionSystem,
   guidanceSystem,
   collisionsSystem,
-    onEnterCabin = () => {}
+    onEnterCabin = () => {},
+    onEnterGovernorHouse = () => {}
 }) {
   const marketWorld = {
     x: 0,

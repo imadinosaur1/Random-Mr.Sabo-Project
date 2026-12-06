@@ -172,19 +172,18 @@ import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
     cabinCutscene.update();
     cabinCutscene.draw(ctx, time);
 
-  } else if (gameState === "governor-scene") {
-  governorScene.update();
-  governorScene.draw(ctx, time);
-
-  if (governorScene.finished) {
-    currentChapterScene = "market";
-    marketScene.afterGovernorScene();
-    gameState = "playing";
-  }
-
     if (cabinCutscene.finished) {
       marketScene.afterCabinCutscene();
       currentChapterScene = "market";
+      gameState = "playing";
+    }
+  } else if (gameState === "governor-scene") {
+    governorScene.update();
+    governorScene.draw(ctx, time);
+
+    if (governorScene.finished) {
+      currentChapterScene = "market";
+      marketScene.afterGovernorScene();
       gameState = "playing";
     }
   } else if (gameState === "playing") {
@@ -195,8 +194,7 @@ import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
       interactionSystem.update(player, keys.has("e"));
     }
 
-    // Interacting with the cabin changes gameState, so don't draw
-    // the market again in the same frame.
+    // An interaction may have switched to a cutscene.
     if (gameState === "playing") {
       const activeScene =
         currentChapterScene === "prison" ? prisonScene : marketScene;
