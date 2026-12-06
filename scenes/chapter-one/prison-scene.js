@@ -117,8 +117,15 @@ const medicineBottle = {
     player.y = 260;
     player.moving = false;
 
-   camera.x = Math.max(0, Math.min(player.x - 160, ROOM.x + ROOM.width - 320));
-camera.y = Math.max(0, Math.min(player.y - 90, ROOM.y + ROOM.height - 180));
+  camera.x = Math.max(
+  ROOM.x,
+  Math.min(player.x - 160, ROOM.x + ROOM.width - 320)
+);
+
+camera.y = Math.max(
+  ROOM.y,
+  Math.min(player.y - 90, ROOM.y + ROOM.height - 180)
+);
 
     interactionSystem.setTargets(interactables);
     guidanceSystem.setTargets(interactables);
