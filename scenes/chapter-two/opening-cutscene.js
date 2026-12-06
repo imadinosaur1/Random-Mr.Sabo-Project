@@ -195,15 +195,28 @@ export function createChapterTwoOpening(canvas) {
     }
 
     if (pageIndex < 5) {
-      drawHester(ctx, {
-        x: 105,
-        y: 108,
-        moving: false,
-        facing: "down"
-      }, time);
+  // Scale Hester up, anchored at her feet.
+  ctx.save();
+  ctx.translate(105, 108);
+  ctx.scale(1.25, 1.25);
+  ctx.translate(-105, -108);
+  drawHester(ctx, {
+    x: 105,
+    y: 108,
+    moving: false,
+    facing: "down"
+  }, time);
+  ctx.restore();
 
-      drawPearl(ctx, 160, 108);
-    } else {
+  // Scale Pearl down, anchored at her feet.
+  ctx.save();
+  ctx.translate(160, 108);
+  ctx.scale(0.75, 0.75);
+  ctx.translate(-160, -108);
+  drawPearl(ctx, 160, 108);
+  ctx.restore();
+}
+ else {
       // Bridge to Dimmesdale's part of the chapter
       ctx.fillStyle = "#171d25";
       ctx.fillRect(0, 0, 320, 112);
