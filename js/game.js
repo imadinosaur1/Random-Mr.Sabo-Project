@@ -7,6 +7,7 @@ import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js";
 import { createCollisionsSystem } from "../components/collisions-system.js";
 import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
 import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
+import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
 
 (() => {
   const canvas = document.querySelector("#game");
@@ -46,6 +47,7 @@ import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
   const openingScene = createOpeningScene(canvas);
   const chapterOneTransition = createChapterOneTransition(canvas);
   const cabinCutscene = createCabinCutscene(canvas);
+  const governorScene = createGovernorScene(canvas);
   const collisionsSystem = createCollisionsSystem();
 
   let gameState = "start";
@@ -61,6 +63,10 @@ import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
   onEnterCabin: () => {
     gameState = "cabin-cutscene";
     cabinCutscene.start();
+  },
+  onEnterGovernorHouse: () => {
+    gameState = "governor-scene";
+    governorScene.start();
   }
 });
 
@@ -165,6 +171,16 @@ import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
   } else if (gameState === "cabin-cutscene") {
     cabinCutscene.update();
     cabinCutscene.draw(ctx, time);
+
+  } else if (gameState === "governor-scene") {
+  governorScene.update();
+  governorScene.draw(ctx, time);
+
+  if (governorScene.finished) {
+    currentChapterScene = "market";
+    marketScene.afterGovernorScene();
+    gameState = "playing";
+  }
 
     if (cabinCutscene.finished) {
       marketScene.afterCabinCutscene();

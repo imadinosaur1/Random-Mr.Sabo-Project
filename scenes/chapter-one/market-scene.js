@@ -72,7 +72,9 @@ export function createMarketScene({
 const governorHouseTarget = {
   id: "governor-house",
   x: 732,
-  y: 225
+  y: 225,
+  label: "Enter Governor Bellingham's house",
+  onInteract: onEnterGovernorHouse
 };
 
   function enter() {
@@ -368,6 +370,16 @@ ctx.fillRect(798, 224, 4, 4);
   });
 }
 
+function afterGovernorScene() {
+  interactionSystem.setTargets([]);
+  guidanceSystem.setTargets([]);
+  guidanceSystem.setObjective({
+    id: "return-to-market",
+    text: "Chapter One complete",
+    targetId: "market-square"
+  });
+}
+
   function exit() {
     collisionsSystem.clear();
   }
@@ -377,6 +389,7 @@ ctx.fillRect(798, 224, 4, 4);
     update,
     draw,
     exit,
-    afterCabinCutscene
+    afterCabinCutscene,
+    afterGovernorScene
   };
 }
