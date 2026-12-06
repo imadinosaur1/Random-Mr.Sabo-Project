@@ -10,6 +10,7 @@ import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
 import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
 import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
 import { createChapterTwoOpening } from "../scenes/chapter-two/opening-cutscene.js";
+import { createMinisterDeclineCutscene } from "../scenes/chapter-two/minister-decline-cutscene.js";
 
 (() => {
   const canvas = document.querySelector("#game");
@@ -52,6 +53,7 @@ import { createChapterTwoOpening } from "../scenes/chapter-two/opening-cutscene.
   const cabinCutscene = createCabinCutscene(canvas);
   const governorScene = createGovernorScene(canvas);
   const chapterTwoOpening = createChapterTwoOpening(canvas);
+  const ministerDeclineCutscene = createMinisterDeclineCutscene(canvas);
   const collisionsSystem = createCollisionsSystem();
 
   let gameState = "start";
@@ -190,38 +192,42 @@ function frame(time) {
       gameState = "chapter-two-transition";
     }
   } else if (gameState === "chapter-two-transition") {
-    chapterTwoTransition.update();
-    chapterTwoTransition.draw(ctx, time);
+  chapterTwoTransition.update();
+  chapterTwoTransition.draw(ctx, time);
 
-    if (chapterTwoTransition.finished) {
-      chapterTwoOpening.start();
-      gameState = "chapter-two-opening";
-    }
-  } else if (gameState === "chapter-two-opening") {
-    chapterTwoOpening.update();
-    chapterTwoOpening.draw(ctx, time);
+  if (chapterTwoTransition.finished) {
+    chapterTwoOpening.start();
+    gameState = "chapter-two-opening";
+  }
+} else if (gameState === "chapter-two-opening") {
+  chapterTwoOpening.update();
+  chapterTwoOpening.draw(ctx, time);
 
-    // The final cutscene frame remains visible until the playable
-    // Dimmesdale scene is added.
-  } else if (gameState === "playing") {
-    dialogueSystem.update();
+  if (chapterTwoOpening.finished) {
+    ministerDeclineCutscene.start();
+    gameState = "chapter-two-minister-cutscene";
+  }
+} else if (gameState === "chapter-two-minister-cutscene") {
+  ministerDeclineCutscene.update();
+  ministerDeclineCutscene.draw(ctx, time);
 
-    if (!dialogueSystem.active) {
-      updatePlayer(deltaTime);
-      interactionSystem.update(player, keys.has("e"));
-    }
+  // The final reveal remains visible until the next playable scene is added.
+} else if (gameState === "playing") {
+  dialogueSystem.update();
 
-    // An interaction may have started a cutscene.
-    if (gameState === "playing") {
-      const activeScene =
-        currentChapterScene === "prison" ? prisonScene : marketScene;
-
-      activeScene.update(deltaTime);
-      drawGame(time);
-    }
+  if (!dialogueSystem.active) {
+    updatePlayer(deltaTime);
+    interactionSystem.update(player, keys.has("e"));
   }
 
-  requestAnimationFrame(frame);
+  if (gameState === "playing") {
+    const activeScene =
+      currentChapterScene === "prison" ? prisonScene : marketScene;
+
+    activeScene.update(deltaTime);
+    drawGame(time);
+  }
+}
 }
 
 window.addEventListener("keydown", (event) => {
