@@ -439,11 +439,6 @@ if (nightWalkMode) {
 }
 
 // Draw the character for the current chapter.
-ctx.save();
-ctx.translate(player.x, player.y);
-ctx.scale(1.25, 1.25);
-ctx.translate(-player.x, -player.y);
-
 const characterScale = nightWalkMode ? 0.75 : 1.25;
 
 ctx.save();
