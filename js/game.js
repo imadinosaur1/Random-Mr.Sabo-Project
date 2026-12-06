@@ -174,6 +174,13 @@ import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
   } else if (gameState === "playing") {
     dialogueSystem.update();
 
+    console.log("Prison input check:", {
+  dialogueActive: dialogueSystem.active,
+  keys: [...keys],
+  playerX: player.x,
+  playerY: player.y
+});
+
     if (!dialogueSystem.active) {
       updatePlayer(deltaTime);
       interactionSystem.update(player, keys.has("e"));
