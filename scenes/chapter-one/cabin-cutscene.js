@@ -142,7 +142,7 @@ export function createCabinCutscene(canvas) {
     drawPearl(ctx, 172, 112);
 
     // Narrow dialogue panel with wrapped text.
-ctx.fillStyle = "rgba(15, 17, 15, 0.96)";
+ctx.fillStyle = "rgba(15, 17, 15, 0.72)";
 ctx.fillRect(16, 111, 288, 65);
 
 ctx.fillStyle = "#ff6b60";
