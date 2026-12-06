@@ -373,8 +373,6 @@ camera.y = Math.max(
   ctx.scale(1.25, 1.25);
   ctx.translate(-player.x, -player.y);
   drawHester(ctx, player, time);
-  ctx.fillStyle = "#00ff00";
-ctx.fillRect(player.x - 4, player.y - 4, 8, 8);
   ctx.restore();
 }
 
