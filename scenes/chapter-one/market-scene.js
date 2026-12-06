@@ -14,8 +14,6 @@ export function createMarketScene({
     height: 420
   };
 
-  collisionSystem.setObstacles(marketObstacles);
-
   const marketObstacles = [
   // Meetinghouse
   { x: 42, y: 75, width: 112, height: 94 },
@@ -66,6 +64,9 @@ export function createMarketScene({
       text: "Follow the path to Hester's cabin",
       targetId: "hester-cabin"
     });
+
+    collisionSystem.setObstacles(marketObstacles);
+
   }
 
   function update(deltaTime) {
