@@ -1,6 +1,7 @@
 import { createOpeningScene } from "../scenes/prologue/opening.js";
 import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js";
 import { createChapterTwoTransition } from "../scenes/transitions/chapter-two.js";
+import { createChapterThreeTransition } from "../scenes/transitions/chapter-three.js";
 import { createInteractionSystem } from "../components/interaction-system.js";
 import { createGuidanceSystem } from "../components/guidance-system.js";
 import { createDialogueSystem } from "../components/dialogue-system.js";
@@ -56,6 +57,7 @@ import { createMidnightScaffoldCutscene } from "../scenes/chapter-two/midnight-s
   const chapterTwoOpening = createChapterTwoOpening(canvas);
   const ministerDeclineCutscene = createMinisterDeclineCutscene(canvas);
   const midnightScaffoldCutscene = createMidnightScaffoldCutscene(canvas);
+  const chapterThreeTransition = createChapterThreeTransition(canvas);
   const collisionsSystem = createCollisionsSystem();
 
   let gameState = "start";
@@ -226,14 +228,17 @@ function frame(time) {
     midnightScaffoldCutscene.update();
     midnightScaffoldCutscene.draw(ctx, time);
 
-    // The final meteor-lit image remains visible when the cutscene finishes.
-  } else if (gameState === "playing") {
-    dialogueSystem.update();
+    } else if (gameState === "midnight-scaffold-cutscene") {
+  midnightScaffoldCutscene.update();
+  midnightScaffoldCutscene.draw(ctx, time);
 
-    if (!dialogueSystem.active) {
-      updatePlayer(deltaTime);
-      interactionSystem.update(player, keys.has("e"));
-    }
+  if (midnightScaffoldCutscene.finished) {
+    chapterThreeTransition.start();
+    gameState = "chapter-three-transition";
+  }
+  } else if (gameState === "chapter-three-transition") {
+  chapterThreeTransition.update();
+  chapterThreeTransition.draw(ctx, time);
 
     // An interaction may have started a cutscene.
     if (gameState === "playing") {
