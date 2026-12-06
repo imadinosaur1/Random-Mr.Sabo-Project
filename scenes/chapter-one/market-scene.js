@@ -65,7 +65,7 @@ export function createMarketScene({
       targetId: "hester-cabin"
     });
 
-    collisionSystem.setObstacles(marketObstacles);
+    collisionsSystem.setObstacles(marketObstacles);
 
   }
 
