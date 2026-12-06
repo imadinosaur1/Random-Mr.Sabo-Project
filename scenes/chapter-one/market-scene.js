@@ -123,7 +123,35 @@ export function createMarketScene({
       ctx.fillRect(x + width - 26, y + 25, 13, 12);
     }
 
-    // Prison in Prison Lane, close to the marketplace.
+    function drawVillager(x, y, coatColor) {
+      ctx.fillStyle = "#c99a70";
+      ctx.fillRect(x - 3, y - 10, 6, 6);
+
+      ctx.fillStyle = "#352820";
+      ctx.fillRect(x - 4, y - 12, 8, 3);
+
+      ctx.fillStyle = coatColor;
+      ctx.fillRect(x - 5, y - 4, 10, 11);
+
+      ctx.fillStyle = "#302820";
+      ctx.fillRect(x - 4, y + 7, 3, 4);
+      ctx.fillRect(x + 1, y + 7, 3, 4);
+    }
+
+    // Grass and market square
+    ctx.fillStyle = "#566044";
+    ctx.fillRect(0, 0, marketWorld.width, marketWorld.height);
+
+    ctx.fillStyle = "#77705d";
+    ctx.fillRect(125, 105, 420, 245);
+
+    ctx.fillStyle = "#b69c68";
+ctx.fillRect(0, 505, marketWorld.width, 10);
+
+ctx.fillStyle = "#4d6970";
+ctx.fillRect(0, 515, marketWorld.width, marketWorld.height - 515);
+
+ // Prison in Prison Lane, close to the marketplace.
 drawBuilding(18, 180, 88, 68, "#51483b", "#302d28");
 
 ctx.fillStyle = "#29251f";
@@ -182,34 +210,6 @@ ctx.fillRect(780, 258, 26, 18);
 ctx.fillStyle = "#9b6545";
 ctx.fillRect(785, 263, 4, 4);
 ctx.fillRect(798, 269, 4, 4);
-
-    function drawVillager(x, y, coatColor) {
-      ctx.fillStyle = "#c99a70";
-      ctx.fillRect(x - 3, y - 10, 6, 6);
-
-      ctx.fillStyle = "#352820";
-      ctx.fillRect(x - 4, y - 12, 8, 3);
-
-      ctx.fillStyle = coatColor;
-      ctx.fillRect(x - 5, y - 4, 10, 11);
-
-      ctx.fillStyle = "#302820";
-      ctx.fillRect(x - 4, y + 7, 3, 4);
-      ctx.fillRect(x + 1, y + 7, 3, 4);
-    }
-
-    // Grass and market square
-    ctx.fillStyle = "#566044";
-    ctx.fillRect(0, 0, marketWorld.width, marketWorld.height);
-
-    ctx.fillStyle = "#77705d";
-    ctx.fillRect(125, 105, 420, 245);
-
-    ctx.fillStyle = "#b69c68";
-ctx.fillRect(0, 505, marketWorld.width, 10);
-
-ctx.fillStyle = "#4d6970";
-ctx.fillRect(0, 515, marketWorld.width, marketWorld.height - 515);
 
     // Uneven square stones
     const stoneColors = ["#827a65", "#746d5c", "#8b8068", "#706a59"];
