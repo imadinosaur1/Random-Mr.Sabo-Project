@@ -1,5 +1,32 @@
 import { drawHester } from "../../components/sprite.js";
 
+function drawBrickWall(ctx, x, y, width, height) {
+  const colors = ["#55564b", "#4b4d43", "#5b5a4f", "#484a40"];
+
+  for (let row = 0; row < height; row += 14) {
+    const offset = Math.floor(row / 14) % 2 ? 20 : 0;
+
+    for (let brickX = -offset; brickX < width; brickX += 42) {
+      const left = Math.max(0, brickX + 1);
+      const right = Math.min(width, brickX + 39);
+      const top = row + 1;
+      const brickHeight = Math.min(12, height - top);
+
+      if (right <= left || brickHeight <= 0) continue;
+
+      const colorIndex =
+        (Math.floor(brickX / 42) + Math.floor(row / 14) + 20) %
+        colors.length;
+
+      ctx.fillStyle = colors[colorIndex];
+      ctx.fillRect(x + left, y + top, right - left, brickHeight);
+
+      ctx.fillStyle = "#656355";
+      ctx.fillRect(x + left + 2, y + top + 1, Math.max(1, right - left - 6), 1);
+    }
+  }
+}
+
 export function createPrisonScene({
   player,
   camera,
@@ -8,40 +35,81 @@ export function createPrisonScene({
   dialogueSystem,
   collisionsSystem
 }) {
-    const prisonObstacles = [
-    { id: "door", x: 88, y: 96, width: 56, height: 87 },
-    { id: "cot", x: 160, y: 188, width: 74, height: 43 },
-    { id: "table", x: 298, y: 255, width: 54, height: 30 },
-    { id: "chillingworth", x: 342, y: 238, width: 13, height: 22 },
-    { id: "top-wall", x: 64, y: 42, width: 512, height: 74 },
-    { id: "left-wall", x: 64, y: 116, width: 18, height: 246 },
-    { id: "right-wall", x: 558, y: 116, width: 18, height: 246 },
-    { id: "bottom-wall", x: 64, y: 362, width: 512, height: 16 }
-  ];
+   const prisonObstacles = [
+  {
+    id: "back-wall",
+    x: ROOM.x,
+    y: ROOM.y,
+    width: ROOM.width,
+    height: ROOM.backWallHeight
+  },
+  {
+    id: "left-wall",
+    x: ROOM.x,
+    y: floor.y,
+    width: ROOM.wall,
+    height: floor.height
+  },
+  {
+    id: "right-wall",
+    x: ROOM.x + ROOM.width - ROOM.wall,
+    y: floor.y,
+    width: ROOM.wall,
+    height: floor.height
+  },
+  {
+    id: "bottom-wall",
+    x: ROOM.x,
+    y: ROOM.y + ROOM.height - ROOM.wall,
+    width: ROOM.width,
+    height: ROOM.wall
+  },
+  { id: "cot", x: 145, y: 195, width: 70, height: 35 },
+  { id: "stool", x: 295, y: 207, width: 24, height: 18 },
+  { id: "table", x: 430, y: 245, width: 56, height: 30 },
+  { id: "bucket", x: 490, y: 309, width: 18, height: 18 },
+  { id: "chillingworth", x: 358, y: 248, width: 14, height: 24 }
+];
 
   const chillingworth = {
-    id: "chillingworth",
-    type: "person",
-    name: "Roger Chillingworth",
-    x: 355,
-    y: 258,
-    radius: 28,
-    action: "TALK",
-    onInteract: startChillingworthDialogue
-  };
+  id: "chillingworth",
+  type: "person",
+  name: "Roger Chillingworth",
+  x: 365,
+  y: 260,
+  radius: 28,
+  action: "TALK",
+  onInteract: startChillingworthDialogue
+};
 
-  const medicineBottle = {
-    id: "medicine-bottle",
-    type: "object",
-    name: "medicine bottle",
-    x: 320,
-    y: 250,
-    radius: 22,
-    action: "EXAMINE",
-    onInteract: examineMedicine
-  };
+const medicineBottle = {
+  id: "medicine-bottle",
+  type: "object",
+  name: "medicine bottle",
+  x: 458,
+  y: 236,
+  radius: 24,
+  action: "EXAMINE",
+  onInteract: examineMedicine
+};
 
   const interactables = [chillingworth, medicineBottle];
+
+  const ROOM = {
+  x: 100,
+  y: 60,
+  width: 440,
+  height: 300,
+  wall: 18,
+  backWallHeight: 86
+};
+
+const floor = {
+  x: ROOM.x + ROOM.wall,
+  y: ROOM.y + ROOM.backWallHeight,
+  width: ROOM.width - ROOM.wall * 2,
+  height: ROOM.height - ROOM.backWallHeight - ROOM.wall
+};
 
   function enter() {
     player.x = 230;
@@ -115,168 +183,146 @@ export function createPrisonScene({
   }
 
  function draw(ctx, time) {
-  // Dark stone outside the room, instead of a black void.
-  ctx.fillStyle = "#292b26";
+  // Muted stone surrounds the cell, so there is no black void.
+  ctx.fillStyle = "#34332e";
   ctx.fillRect(0, 0, 640, 420);
 
-  ctx.save();
-  ctx.translate(320, 210);
-  ctx.scale(0.8, 0.8);
-  ctx.translate(-320, -210);
-
-  // Solid stone walls.
+  // Cell walls.
   ctx.fillStyle = "#414239";
-  ctx.fillRect(0, 0, 640, 420);
+  ctx.fillRect(ROOM.x, ROOM.y, ROOM.width, ROOM.height);
 
-  // Staggered blocks on the back wall.
-  const wallColors = ["#55564b", "#4b4d43", "#5b5a4f", "#484a40"];
+  drawBrickWall(ctx, ROOM.x, ROOM.y, ROOM.width, ROOM.backWallHeight);
+  drawBrickWall(
+    ctx,
+    ROOM.x,
+    floor.y,
+    ROOM.wall,
+    floor.height
+  );
+  drawBrickWall(
+    ctx,
+    ROOM.x + ROOM.width - ROOM.wall,
+    floor.y,
+    ROOM.wall,
+    floor.height
+  );
+  drawBrickWall(
+    ctx,
+    ROOM.x,
+    ROOM.y + ROOM.height - ROOM.wall,
+    ROOM.width,
+    ROOM.wall
+  );
 
-  for (let row = 0; row < 6; row++) {
-    const y = row * 16;
-    const offset = row % 2 === 0 ? 0 : 22;
+  // Stone floor.
+  ctx.fillStyle = "#514b40";
+  ctx.fillRect(floor.x, floor.y, floor.width, floor.height);
 
-    for (let x = -offset; x < 640; x += 44) {
-      const colorIndex = (row + Math.floor((x + offset) / 44)) % wallColors.length;
-      ctx.fillStyle = wallColors[colorIndex];
-      ctx.fillRect(x + 1, y + 1, 40, 14);
+  // Staggered floor slabs, with gaps instead of graph-like grid lines.
+  const floorColors = ["#625a4b", "#5b5548", "#676050", "#595346"];
 
-      ctx.fillStyle = "#626054";
-      ctx.fillRect(x + 3, y + 2, 34, 1);
+  for (let row = 0; ; row++) {
+    const y = floor.y + 7 + row * 28;
+    if (y + 21 > floor.y + floor.height) break;
+
+    const offset = row % 2 ? 23 : 0;
+
+    for (let x = floor.x + 5 - offset; x < floor.x + floor.width - 5; x += 52) {
+      const tileX = Math.max(floor.x + 3, x + 2);
+      const tileWidth = Math.min(46, floor.x + floor.width - 3 - tileX);
+      if (tileWidth <= 0) continue;
+
+      ctx.fillStyle = floorColors[(row + Math.floor(x / 52) + 20) % floorColors.length];
+      ctx.fillRect(tileX, y + 2, tileWidth, 20);
+
+      ctx.fillStyle = "#706858";
+      ctx.fillRect(tileX + 2, y + 3, Math.max(1, tileWidth - 5), 1);
+
+      ctx.fillStyle = "#484438";
+      ctx.fillRect(tileX + 1, y + 20, Math.max(1, tileWidth - 2), 2);
     }
   }
 
-  // Side and back wall borders.
-  ctx.fillStyle = "#393b34";
-  ctx.fillRect(0, 92, 22, 308);
-  ctx.fillRect(618, 92, 22, 308);
-  ctx.fillRect(0, 400, 640, 20);
+  // Door in the back wall.
+  ctx.fillStyle = "#29251f";
+  ctx.fillRect(128, 82, 62, 64);
 
-  // Floor base.
-  ctx.fillStyle = "#514b40";
-  ctx.fillRect(22, 92, 596, 308);
+  ctx.fillStyle = "#604a34";
+  ctx.fillRect(134, 88, 50, 58);
 
-  // Individual stone slabs, staggered so the floor doesn't look like graph paper.
-  const floorColors = ["#625a4b", "#5b5548", "#676050", "#595346"];
+  ctx.fillStyle = "#29251f";
+  ctx.fillRect(141, 94, 36, 52);
 
-  for (let row = 0; row < 10; row++) {
-    const y = 100 + row * 29;
-    const offset = row % 2 === 0 ? 0 : 25;
+  ctx.fillStyle = "#c8a96b";
+  ctx.fillRect(171, 115, 3, 3);
 
-    for (let x = 25 - offset; x < 615; x += 54) {
-      const colorIndex = (row + Math.floor((x + offset) / 54)) % floorColors.length;
+  // Barred window.
+  ctx.fillStyle = "#222721";
+  ctx.fillRect(438, 76, 64, 52);
 
-      ctx.fillStyle = floorColors[colorIndex];
-      ctx.fillRect(x + 2, y + 2, 47, 22);
+  ctx.fillStyle = "#77745f";
+  ctx.fillRect(443, 81, 54, 42);
 
-      ctx.fillStyle = "#706858";
-      ctx.fillRect(x + 4, y + 3, 43, 1);
+  ctx.fillStyle = "#252a25";
+  ctx.fillRect(459, 81, 4, 42);
+  ctx.fillRect(478, 81, 4, 42);
+  ctx.fillRect(443, 100, 54, 4);
 
-      ctx.fillStyle = "#484438";
-      ctx.fillRect(x + 3, y + 22, 45, 2);
-    }
-      // Damp, mossy patches along the base of the wall.
-  ctx.fillStyle = "#3b4435";
-  ctx.fillRect(42, 82, 28, 5);
-  ctx.fillRect(51, 78, 13, 4);
-  ctx.fillRect(575, 84, 24, 5);
-  ctx.fillRect(584, 80, 11, 4);
-
-  // A few cracks in the old stonework.
-  ctx.strokeStyle = "#292c27";
-  ctx.lineWidth = 2;
-
-  ctx.beginPath();
-  ctx.moveTo(246, 25);
-  ctx.lineTo(241, 34);
-  ctx.lineTo(247, 40);
-  ctx.lineTo(238, 51);
-  ctx.stroke();
-
-  ctx.beginPath();
-  ctx.moveTo(403, 61);
-  ctx.lineTo(410, 68);
-  ctx.lineTo(405, 77);
-  ctx.stroke();
-
-  // Soft light falling from the barred window.
+  // Window light across part of the floor.
   ctx.fillStyle = "rgba(218, 195, 139, 0.10)";
-  ctx.fillRect(468, 84, 82, 8);
-  ctx.fillRect(454, 92, 105, 10);
-  ctx.fillRect(441, 102, 128, 12);
+  ctx.fillRect(442, 128, 54, 7);
+  ctx.fillRect(432, 135, 72, 9);
+  ctx.fillRect(424, 144, 86, 8);
+
+  // Cot and blanket.
+  ctx.fillStyle = "#37332d";
+  ctx.fillRect(145, 195, 70, 8);
+  ctx.fillRect(151, 203, 5, 23);
+  ctx.fillRect(204, 203, 5, 23);
+
+  ctx.fillStyle = "#8b8067";
+  ctx.fillRect(149, 190, 62, 8);
+
+  // Small stool.
+  ctx.fillStyle = "#493a2c";
+  ctx.fillRect(295, 207, 24, 5);
+  ctx.fillRect(298, 212, 4, 13);
+  ctx.fillRect(312, 212, 4, 13);
+
+  // Table and medicine bottle.
+  ctx.fillStyle = "#493a2c";
+  ctx.fillRect(430, 245, 56, 6);
+  ctx.fillRect(435, 251, 5, 24);
+  ctx.fillRect(476, 251, 5, 24);
+
+  ctx.fillStyle = "#9b7547";
+  ctx.fillRect(454, 223, 9, 12);
+
+  ctx.fillStyle = "#c8a96b";
+  ctx.fillRect(456, 219, 5, 4);
+
+  // Water bucket.
+  ctx.fillStyle = "#403d35";
+  ctx.fillRect(490, 309, 18, 17);
+
+  ctx.fillStyle = "#77715e";
+  ctx.fillRect(492, 307, 14, 3);
 
   // A few pieces of straw beside the cot.
   ctx.strokeStyle = "#a09169";
   ctx.lineWidth = 2;
-
   ctx.beginPath();
-  ctx.moveTo(219, 250);
-  ctx.lineTo(229, 246);
-  ctx.moveTo(235, 258);
-  ctx.lineTo(245, 254);
-  ctx.moveTo(213, 264);
-  ctx.lineTo(223, 261);
+  ctx.moveTo(224, 245);
+  ctx.lineTo(234, 241);
+  ctx.moveTo(238, 254);
+  ctx.lineTo(248, 250);
+  ctx.moveTo(218, 260);
+  ctx.lineTo(228, 257);
   ctx.stroke();
 
-  // Scuffs on the floor near the doorway.
-  ctx.strokeStyle = "#403c34";
-  ctx.beginPath();
-  ctx.moveTo(112, 204);
-  ctx.lineTo(128, 207);
-  ctx.moveTo(119, 212);
-  ctx.lineTo(135, 210);
-  ctx.stroke();
-  }
+  // Chillingworth and Hester.
+  drawChillingworth(ctx, chillingworth.x, chillingworth.y);
 
-  // Barred window.
-  ctx.fillStyle = "#222721";
-  ctx.fillRect(475, 30, 76, 55);
-
-  ctx.fillStyle = "#77745f";
-  ctx.fillRect(480, 35, 66, 45);
-
-  ctx.fillStyle = "#252a25";
-  ctx.fillRect(495, 35, 4, 45);
-  ctx.fillRect(522, 35, 4, 45);
-  ctx.fillRect(480, 55, 66, 4);
-
-  // Heavy prison door.
-  ctx.fillStyle = "#29251f";
-  ctx.fillRect(30, 68, 70, 108);
-
-  ctx.fillStyle = "#604a34";
-  ctx.fillRect(37, 75, 56, 101);
-
-  ctx.fillStyle = "#29251f";
-  ctx.fillRect(45, 83, 40, 93);
-
-  // Cot.
-  ctx.fillStyle = "#37332d";
-  ctx.fillRect(120, 190, 92, 12);
-  ctx.fillRect(128, 202, 5, 34);
-  ctx.fillRect(199, 202, 5, 34);
-
-  ctx.fillStyle = "#8b8067";
-  ctx.fillRect(125, 183, 82, 10);
-
-  // Table and medicine bottle.
-  ctx.fillStyle = "#493a2c";
-  ctx.fillRect(292, 266, 68, 7);
-  ctx.fillRect(299, 273, 5, 30);
-  ctx.fillRect(348, 273, 5, 30);
-
-  ctx.fillStyle = "#9b7547";
-  ctx.fillRect(316, 239, 9, 12);
-
-  ctx.fillStyle = "#c8a96b";
-  ctx.fillRect(318, 235, 5, 4);
-
-  // Chillingworth is drawn with the room scale.
-  drawChillingworth(ctx, 355, 258);
-
-  ctx.restore();
-
-  // Draw Hester after restoring the room scale.
-  // Use this scale here only if sprite.js doesn't already scale her.
   ctx.save();
   ctx.translate(player.x, player.y);
   ctx.scale(1.25, 1.25);
@@ -284,23 +330,6 @@ export function createPrisonScene({
   drawHester(ctx, player, time);
   ctx.restore();
 }
-
-  function drawChillingworth(ctx, x, y) {
-    // Gray hair and face.
-    ctx.fillStyle = "#aaa18d";
-    ctx.fillRect(x - 7, y - 22, 14, 8);
-
-    ctx.fillStyle = "#d5a77e";
-    ctx.fillRect(x - 4, y - 17, 8, 8);
-
-    // Physician's dark clothing.
-    ctx.fillStyle = "#514239";
-    ctx.fillRect(x - 8, y - 9, 16, 17);
-
-    ctx.fillStyle = "#302820";
-    ctx.fillRect(x - 6, y + 8, 5, 5);
-    ctx.fillRect(x + 2, y + 8, 5, 5);
-  }
 
   return {
     enter,
