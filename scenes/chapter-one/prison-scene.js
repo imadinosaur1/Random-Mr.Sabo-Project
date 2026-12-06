@@ -134,7 +134,7 @@ const medicineBottle = {
 
   function enter() {
     player.x = 260;
-    player.y = 260;
+    player.y = 165;
     player.moving = false;
 
   camera.x = Math.max(
