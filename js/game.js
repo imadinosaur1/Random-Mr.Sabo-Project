@@ -5,7 +5,7 @@ import { createInteractionSystem } from "../components/interaction-system.js";
 import { createGuidanceSystem } from "../components/guidance-system.js";
 import { createDialogueSystem } from "../components/dialogue-system.js"
 import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js"
-import { createCollisionSystem } from "../components/collisions-system.js";
+import { createCollisionsSystem } from "../components/collisions-system.js";
 import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
 (() => {
   const canvas = document.querySelector("#game");
@@ -43,7 +43,7 @@ import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
   const dialogueSystem = createDialogueSystem(canvas);
   const openingScene = createOpeningScene(canvas);
   const chapterOneTransition = createChapterOneTransition(canvas);
-  const collisionsSystem = createCollisionSystem();
+  const collisionsSystem = createCollisionsSystem();
 
 const prisonScene = createPrisonScene({
   player,
@@ -51,7 +51,7 @@ const prisonScene = createPrisonScene({
   interactionSystem,
   guidanceSystem,
   dialogueSystem,
-  collisionSystem,
+  collisionsSystem,
   onExit: () => {
     prisonScene.exit();
     currentChapterScene = "market";
@@ -64,7 +64,7 @@ const marketScene = createMarketScene({
   camera,
   interactionSystem,
   guidanceSystem,
-  collisionSystem
+  collisionsSystem
 });
   
   let gameState = "start";

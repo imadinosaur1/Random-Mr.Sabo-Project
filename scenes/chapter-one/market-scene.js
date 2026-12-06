@@ -3,7 +3,7 @@ export function createMarketScene({
   camera,
   interactionSystem,
   guidanceSystem,
-  collisionSystem
+  collisionsSystem
 }) {
   const marketWorld = {
     x: 0,
@@ -26,7 +26,7 @@ export function createMarketScene({
     camera.x = 0;
     camera.y = Math.max(0, player.y - 90);
 
-    collisionSystem.clear();
+    collisionsSystem.clear();
     interactionSystem.setTargets([]);
 
     guidanceSystem.setTargets([cabinTarget]);
@@ -148,7 +148,7 @@ export function createMarketScene({
   }
 
   function exit() {
-    collisionSystem.clear();
+    collisionsSystem.clear();
   }
 
   return {

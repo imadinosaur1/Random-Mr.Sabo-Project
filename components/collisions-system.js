@@ -1,4 +1,4 @@
-export function createCollisionSystem({
+export function createCollisionsSystem({
   playerWidth = 10,
   playerHeight = 8,
   playerOffsetY = 5
