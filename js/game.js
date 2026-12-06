@@ -64,7 +64,7 @@ const marketScene = createMarketScene({
   camera,
   interactionSystem,
   guidanceSystem,
-  collisionsSystem
+  collisionSystem: collisionsSystem
 });
   
   let gameState = "start";
