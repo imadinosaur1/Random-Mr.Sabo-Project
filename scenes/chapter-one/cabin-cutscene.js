@@ -136,12 +136,19 @@ export function createCabinCutscene(canvas) {
     ctx.fillRect(238, 84, 27, 9);
 
     // Hester and Pearl
-    drawHester(ctx, {
-      x: 112,
-      y: 111,
-      moving: false,
-      facing: "down"
-    }, time);
+    const hesterPose = {
+  x: 112,
+  y: 111,
+  moving: false,
+  facing: "down"
+};
+
+ctx.save();
+ctx.translate(hesterPose.x, hesterPose.y);
+ctx.scale(1.5, 1.5);
+ctx.translate(-hesterPose.x, -hesterPose.y);
+drawHester(ctx, hesterPose, time);
+ctx.restore();
 
     drawPearl(ctx, 172, 112);
 
