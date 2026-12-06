@@ -105,15 +105,6 @@ const governorHouseTarget = {
       targetId: "hester-cabin"
     });
 
-    function afterCabinCutscene() {
-  interactionSystem.setTargets([]);
-  guidanceSystem.setTargets([governorHouseTarget]);
-  guidanceSystem.setObjective({
-    id: "visit-governor",
-    text: "Go to Governor Bellingham's house",
-    targetId: "governor-house"
-  });
-}
   }
 
   function update(deltaTime) {
@@ -369,6 +360,16 @@ ctx.fillRect(798, 224, 4, 4);
     drawHester(ctx, player, time);
     ctx.restore();
   }
+
+  function afterCabinCutscene() {
+  interactionSystem.setTargets([]);
+  guidanceSystem.setTargets([governorHouseTarget]);
+  guidanceSystem.setObjective({
+    id: "visit-governor",
+    text: "Go to Governor Bellingham's house",
+    targetId: "governor-house"
+  });
+}
 
   function exit() {
     collisionsSystem.clear();
