@@ -99,6 +99,7 @@ export function createCabinCutscene(canvas) {
 
   function draw(ctx, time) {
     ctx.clearRect(0, 0, 320, 180);
+    const page = pages[pageIndex] ?? pages[pages.length - 1];
 
     // Cottage walls and floor
     ctx.fillStyle = "#51483b";
