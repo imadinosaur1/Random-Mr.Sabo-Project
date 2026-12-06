@@ -33,7 +33,8 @@ export function createPrisonScene({
   interactionSystem,
   guidanceSystem,
   dialogueSystem,
-  collisionsSystem
+  collisionsSystem,
+  onExit
 }) {
   const ROOM = {
     x: 100,
@@ -130,7 +131,19 @@ const medicineBottle = {
   onInteract: examineMedicine
 };
 
-  const interactables = [chillingworth, medicineBottle];
+  const interactables = [chillingworth,
+    
+     medicineBottle,
+
+    {
+  id: "prison-door",
+  x: 160,
+  y: 151,
+  label: "Leave the prison",
+  onInteract: () => {
+    onExit();
+  }
+}];
 
   function enter() {
     player.x = 260;
@@ -206,7 +219,14 @@ camera.y = Math.max(
           text: "Chillingworth studies his medicines in silence."
         }
       ],
-      () => guidanceSystem.completeObjective("inspect-medicine")
+      () => {
+        guidanceSystem.completeObjective("inspect-medicine");
+        guidanceSystem.setObjective({
+          id: "leave-prison",
+          text: "Leave the prison",
+          targetId: "prison-door"
+        });
+      }
     );
   }
 

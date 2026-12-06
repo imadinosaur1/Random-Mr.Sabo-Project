@@ -6,6 +6,7 @@ import { createGuidanceSystem } from "../components/guidance-system.js";
 import { createDialogueSystem } from "../components/dialogue-system.js"
 import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js"
 import { createCollisionSystem } from "../components/collisions-system.js";
+import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
@@ -50,10 +51,24 @@ const prisonScene = createPrisonScene({
   interactionSystem,
   guidanceSystem,
   dialogueSystem,
-  collisionsSystem
+  collisionSystem,
+  onExit: () => {
+    prisonScene.exit();
+    currentChapterScene = "market";
+    marketScene.enter();
+  }
+});
+
+const marketScene = createMarketScene({
+  player,
+  camera,
+  interactionSystem,
+  guidanceSystem,
+  collisionSystem
 });
   
   let gameState = "start";
+  let currentChapterScene = "prison";
   let previousTime = performance.now();
 
   const clamp = (value, min, max) =>
@@ -154,8 +169,11 @@ const prisonScene = createPrisonScene({
 
   ctx.save();
   ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
-  prisonScene.draw(ctx, time);
-  guidanceSystem.drawMarker(ctx, time);
+  const scene =
+  currentChapterScene === "prison" ? prisonScene : marketScene;
+
+scene.draw(ctx, time);
+guidanceSystem.drawMarker(ctx, time);
   ctx.restore();
 
   if (dialogueSystem.active) {
@@ -223,8 +241,9 @@ player.y = clamp(player.y, 17, world.height - 17);
     chapterOneTransition.draw(ctx);
 
     if (chapterOneTransition.finished) {
-     prisonScene.enter();
-      gameState = "playing";
+  currentChapterScene = "prison";
+  prisonScene.enter();
+  gameState = "playing";
     }
   } else if (gameState === "playing") {
     dialogueSystem.update();
