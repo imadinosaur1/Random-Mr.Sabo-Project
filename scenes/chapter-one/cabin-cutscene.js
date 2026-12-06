@@ -141,27 +141,45 @@ export function createCabinCutscene(canvas) {
 
     drawPearl(ctx, 172, 112);
 
-    // Dialogue panel
-    const page = pages[pageIndex];
+    // Narrow dialogue panel with wrapped text.
+ctx.fillStyle = "rgba(15, 17, 15, 0.96)";
+ctx.fillRect(16, 111, 288, 65);
 
-    ctx.fillStyle = "rgba(15, 17, 15, 0.96)";
-    ctx.fillRect(0, 125, 320, 55);
+ctx.fillStyle = "#ff6b60";
+ctx.font = "bold 9px monospace";
+ctx.textBaseline = "top";
+ctx.fillText(page.speaker, 24, 118);
 
-    ctx.fillStyle = "#ff6b60";
-    ctx.font = "bold 9px monospace";
-    ctx.textBaseline = "top";
-    ctx.fillText(page.speaker, 10, 131);
+ctx.fillStyle = "#fff2d2";
+ctx.font = "8px monospace";
 
-    ctx.fillStyle = "#fff2d2";
-    ctx.font = "8px monospace";
+const maxTextWidth = 256;
+const wrappedLines = [];
 
-    page.lines.forEach((line, index) => {
-      ctx.fillText(line, 10, 145 + index * 10);
-    });
+for (const text of page.lines) {
+  let line = "";
 
-    ctx.fillStyle = "#bdb49b";
-    ctx.font = "7px monospace";
-    ctx.fillText("ENTER / CLICK: CONTINUE", 190, 168);
+  for (const word of text.split(" ")) {
+    const candidate = line ? `${line} ${word}` : word;
+
+    if (line && ctx.measureText(candidate).width > maxTextWidth) {
+      wrappedLines.push(line);
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+
+  if (line) wrappedLines.push(line);
+}
+
+wrappedLines.slice(0, 3).forEach((line, index) => {
+  ctx.fillText(line, 24, 133 + index * 9);
+});
+
+ctx.fillStyle = "#bdb49b";
+ctx.font = "7px monospace";
+ctx.fillText("ENTER / CLICK: CONTINUE", 24, 166);
   }
 
   return {
