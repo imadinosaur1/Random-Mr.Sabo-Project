@@ -352,6 +352,21 @@ ctx.fillRect(798, 224, 4, 4);
     drawVillager(465, 246, "#5a4139");
     drawVillager(490, 225, "#45483c");
 
+    ctx.save();
+ctx.strokeStyle = "#ff00ff";
+ctx.lineWidth = 1;
+
+for (const obstacle of marketObstacles) {
+  ctx.strokeRect(
+    obstacle.x,
+    obstacle.y,
+    obstacle.width,
+    obstacle.height
+  );
+}
+
+ctx.restore();
+
     // Draw Hester above the environment
     ctx.save();
     ctx.translate(player.x, player.y);
