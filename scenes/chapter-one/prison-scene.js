@@ -35,6 +35,15 @@ export function createPrisonScene({
   dialogueSystem,
   collisionsSystem
 }) {
+  const ROOM = {
+    x: 100,
+    y: 60,
+    width: 440,
+    height: 300,
+    wall: 18,
+    backWallHeight: 86
+  };
+  
    const prisonObstacles = [
   {
     id: "back-wall",
@@ -94,15 +103,6 @@ const medicineBottle = {
 };
 
   const interactables = [chillingworth, medicineBottle];
-
-  const ROOM = {
-  x: 100,
-  y: 60,
-  width: 440,
-  height: 300,
-  wall: 18,
-  backWallHeight: 86
-};
 
 const floor = {
   x: ROOM.x + ROOM.wall,
