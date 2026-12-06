@@ -45,7 +45,7 @@ export function createMarketScene({
 
     //govenor's house
     { x: 660, y: 110, width: 145, height: 104 },
-    
+
     // Garden fence, leaving the gate open from x=710 to x=750
 { x: 645, y: 235, width: 65, height: 4 },
 { x: 750, y: 235, width: 70, height: 4 },
@@ -55,6 +55,9 @@ export function createMarketScene({
 
 // Fruit tree trunk
 { x: 790, y: 225, width: 6, height: 22 },
+
+// Water beyond the shoreline
+{ x: 0, y: 515, width: marketWorld.width, height: marketWorld.height - 515 }
   ];
 
   const cabinTarget = {
