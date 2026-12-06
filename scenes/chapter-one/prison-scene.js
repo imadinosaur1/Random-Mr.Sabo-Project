@@ -12,7 +12,11 @@ export function createPrisonScene({
     { id: "door", x: 88, y: 96, width: 56, height: 87 },
     { id: "cot", x: 160, y: 188, width: 74, height: 43 },
     { id: "table", x: 298, y: 255, width: 54, height: 30 },
-    { id: "chillingworth", x: 342, y: 238, width: 13, height: 22 }
+    { id: "chillingworth", x: 342, y: 238, width: 13, height: 22 },
+    { id: "top-wall", x: 64, y: 42, width: 512, height: 74 },
+    { id: "left-wall", x: 64, y: 116, width: 18, height: 246 },
+    { id: "right-wall", x: 558, y: 116, width: 18, height: 246 },
+    { id: "bottom-wall", x: 64, y: 362, width: 512, height: 16 }
   ];
 
   const chillingworth = {
@@ -110,36 +114,69 @@ export function createPrisonScene({
     );
   }
 
-  function draw(ctx, time) {
-  // Dark space around the smaller prison room.
-  ctx.fillStyle = "#252a25";
+ function draw(ctx, time) {
+  // Dark stone outside the room, instead of a black void.
+  ctx.fillStyle = "#292b26";
   ctx.fillRect(0, 0, 640, 420);
 
-  // Scale the room artwork around the center of the map.
   ctx.save();
   ctx.translate(320, 210);
   ctx.scale(0.8, 0.8);
   ctx.translate(-320, -210);
 
-  // Prison-room walls and stone floor.
-  ctx.fillStyle = "#353830";
+  // Solid stone walls.
+  ctx.fillStyle = "#414239";
   ctx.fillRect(0, 0, 640, 420);
 
+  // Staggered blocks on the back wall.
+  const wallColors = ["#55564b", "#4b4d43", "#5b5a4f", "#484a40"];
+
+  for (let row = 0; row < 6; row++) {
+    const y = row * 16;
+    const offset = row % 2 === 0 ? 0 : 22;
+
+    for (let x = -offset; x < 640; x += 44) {
+      const colorIndex = (row + Math.floor((x + offset) / 44)) % wallColors.length;
+      ctx.fillStyle = wallColors[colorIndex];
+      ctx.fillRect(x + 1, y + 1, 40, 14);
+
+      ctx.fillStyle = "#626054";
+      ctx.fillRect(x + 3, y + 2, 34, 1);
+    }
+  }
+
+  // Side and back wall borders.
+  ctx.fillStyle = "#393b34";
+  ctx.fillRect(0, 92, 22, 308);
+  ctx.fillRect(618, 92, 22, 308);
+  ctx.fillRect(0, 400, 640, 20);
+
+  // Floor base.
   ctx.fillStyle = "#514b40";
-  ctx.fillRect(0, 92, 640, 328);
+  ctx.fillRect(22, 92, 596, 308);
 
-  // Floor stones.
-  ctx.fillStyle = "#625a4b";
+  // Individual stone slabs, staggered so the floor doesn't look like graph paper.
+  const floorColors = ["#625a4b", "#5b5548", "#676050", "#595346"];
 
-  for (let x = 0; x < 640; x += 48) {
-    ctx.fillRect(x, 112, 1, 308);
+  for (let row = 0; row < 10; row++) {
+    const y = 100 + row * 29;
+    const offset = row % 2 === 0 ? 0 : 25;
+
+    for (let x = 25 - offset; x < 615; x += 54) {
+      const colorIndex = (row + Math.floor((x + offset) / 54)) % floorColors.length;
+
+      ctx.fillStyle = floorColors[colorIndex];
+      ctx.fillRect(x + 2, y + 2, 47, 22);
+
+      ctx.fillStyle = "#706858";
+      ctx.fillRect(x + 4, y + 3, 43, 1);
+
+      ctx.fillStyle = "#484438";
+      ctx.fillRect(x + 3, y + 22, 45, 2);
+    }
   }
 
-  for (let y = 136; y < 420; y += 40) {
-    ctx.fillRect(0, y, 640, 1);
-  }
-
-  // Small barred window.
+  // Barred window.
   ctx.fillStyle = "#222721";
   ctx.fillRect(475, 30, 76, 55);
 
@@ -182,18 +219,19 @@ export function createPrisonScene({
   ctx.fillStyle = "#c8a96b";
   ctx.fillRect(318, 235, 5, 4);
 
-  // Draw Chillingworth within the scaled room.
+  // Chillingworth is drawn with the room scale.
   drawChillingworth(ctx, 355, 258);
 
-  // End the room scaling so Hester isn't shrunk with the room.
   ctx.restore();
 
- ctx.save();
-ctx.translate(player.x, player.y);
-ctx.scale(1.25, 1.25);
-ctx.translate(-player.x, -player.y);
-drawHester(ctx, player, time);
-ctx.restore();
+  // Draw Hester after restoring the room scale.
+  // Use this scale here only if sprite.js doesn't already scale her.
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.scale(1.25, 1.25);
+  ctx.translate(-player.x, -player.y);
+  drawHester(ctx, player, time);
+  ctx.restore();
 }
 
   function drawChillingworth(ctx, x, y) {
