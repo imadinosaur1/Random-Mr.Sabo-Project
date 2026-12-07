@@ -235,13 +235,24 @@ function frame(time) {
   } else if (gameState === "chapter-three-transition") {
     chapterThreeTransition.update();
     chapterThreeTransition.draw(ctx, time);
-  } else if (gameState === "playing") {
-    const activeScene =
-      currentChapterScene === "prison" ? prisonScene : marketScene;
 
-    updatePlayer(deltaTime);
-    activeScene.update(deltaTime);
-    drawGame(time);
+    // The card remains visible until the playable forest scene is added.
+  } else if (gameState === "playing") {
+    dialogueSystem.update();
+
+    if (!dialogueSystem.active) {
+      updatePlayer(deltaTime);
+      interactionSystem.update(player, keys.has("e"));
+    }
+
+    // An interaction may have started a cutscene.
+    if (gameState === "playing") {
+      const activeScene =
+        currentChapterScene === "prison" ? prisonScene : marketScene;
+
+      activeScene.update(deltaTime);
+      drawGame(time);
+    }
   }
 
   requestAnimationFrame(frame);
