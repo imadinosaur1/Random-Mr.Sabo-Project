@@ -133,24 +133,37 @@ export function createForestScene({
 }
 
 const trees = [
-  { x: 12,  y: 16,  scale: 1.15, color: "#304832" },
-  { x: 115, y: 36,  scale: 1.05, color: "#3a5136" },
-  { x: 220, y: 12,  scale: 1.2,  color: "#2b442f" },
-  { x: 697, y: 20,  scale: 1.15, color: "#344a32" },
-  { x: 810, y: 47,  scale: 1.1,  color: "#415438" },
-  { x: 900, y: 10,  scale: 1.2,  color: "#2b442f" },
+  // Back edge of the clearing
+  { x: 255, y: 178, scale: 0.9, color: "#304832" },
+  { x: 315, y: 184, scale: 1.0, color: "#3a5136" },
+  { x: 375, y: 172, scale: 0.9, color: "#2b442f" },
+  { x: 545, y: 180, scale: 1.0, color: "#344a32" },
+  { x: 605, y: 172, scale: 0.9, color: "#415438" },
+  { x: 665, y: 183, scale: 1.0, color: "#304832" },
 
-  { x: 8,   y: 222, scale: 1.1,  color: "#3a5136" },
-  { x: 172, y: 213, scale: 0.9,  color: "#304832" },
-  { x: 710, y: 218, scale: 0.95, color: "#415438" },
-  { x: 865, y: 227, scale: 1.1,  color: "#304832" },
+  // Left side
+  { x: 245, y: 245, scale: 1.0, color: "#3a5136" },
+  { x: 260, y: 310, scale: 0.9, color: "#304832" },
+  { x: 248, y: 373, scale: 1.0, color: "#415438" },
 
-  { x: 18,  y: 440, scale: 1.15, color: "#344a32" },
-  { x: 135, y: 458, scale: 1.0,  color: "#415438" },
-  { x: 275, y: 490, scale: 0.85, color: "#304832" },
-  { x: 650, y: 488, scale: 0.9,  color: "#3a5136" },
-  { x: 760, y: 445, scale: 1.1,  color: "#304832" },
-  { x: 890, y: 433, scale: 1.15, color: "#3a5136" }
+  // Right side
+  { x: 645, y: 245, scale: 0.9, color: "#304832" },
+  { x: 660, y: 310, scale: 1.0, color: "#3a5136" },
+  { x: 645, y: 373, scale: 0.9, color: "#344a32" },
+
+  // Front edge, leaving the trail clear
+  { x: 265, y: 412, scale: 0.85, color: "#304832" },
+  { x: 335, y: 418, scale: 0.9, color: "#415438" },
+  { x: 590, y: 416, scale: 0.9, color: "#3a5136" },
+  { x: 660, y: 410, scale: 0.85, color: "#304832" },
+
+  // Trees farther out, visible as the camera moves
+  { x: 25, y: 30, scale: 1.1, color: "#304832" },
+  { x: 125, y: 70, scale: 1.0, color: "#3a5136" },
+  { x: 815, y: 45, scale: 1.1, color: "#344a32" },
+  { x: 900, y: 150, scale: 1.0, color: "#415438" },
+  { x: 30, y: 440, scale: 1.1, color: "#3a5136" },
+  { x: 870, y: 445, scale: 1.1, color: "#304832" }
 ];
 
 trees.forEach((tree) => {
