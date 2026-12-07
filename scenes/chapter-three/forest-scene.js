@@ -93,18 +93,69 @@ export function createForestScene({
       ctx.fillRect(x, 390, 12, 4);
     }
 
-    // Trees around the clearing.
-    ctx.fillStyle = "#17251c";
-    [
-      [90, 220, 45, 180],
-      [180, 100, 35, 190],
-      [720, 120, 45, 180],
-      [840, 220, 55, 190],
-      [145, 475, 55, 125],
-      [785, 470, 60, 130]
-    ].forEach(([x, y, width, height]) => {
-      ctx.fillRect(x, y, width, height);
-    });
+   function drawTree(x, y, scale, leafColor) {
+  const px = (value) => Math.round(value * scale);
+
+  // Ground shadow and roots
+  ctx.fillStyle = "#1a291e";
+  ctx.fillRect(x + px(8), y + px(112), px(48), px(8));
+
+  ctx.fillStyle = "#392c20";
+  ctx.fillRect(x + px(19), y + px(66), px(25), px(54));
+  ctx.fillRect(x + px(11), y + px(109), px(13), px(5));
+  ctx.fillRect(x + px(39), y + px(109), px(13), px(5));
+
+  // Trunk highlights
+  ctx.fillStyle = "#58422c";
+  ctx.fillRect(x + px(24), y + px(72), px(5), px(39));
+
+  // Branches
+  ctx.fillStyle = "#392c20";
+  ctx.fillRect(x + px(13), y + px(51), px(9), px(28));
+  ctx.fillRect(x + px(40), y + px(45), px(9), px(34));
+
+  // Blocky canopy
+  ctx.fillStyle = "#14251c";
+  ctx.fillRect(x + px(5), y + px(27), px(54), px(39));
+  ctx.fillRect(x + px(13), y + px(11), px(39), px(57));
+  ctx.fillRect(x + px(21), y + px(2), px(24), px(64));
+
+  ctx.fillStyle = leafColor;
+  ctx.fillRect(x + px(10), y + px(31), px(43), px(29));
+  ctx.fillRect(x + px(17), y + px(17), px(31), px(40));
+  ctx.fillRect(x + px(24), y + px(9), px(19), px(43));
+
+  // Leaf highlights
+  ctx.fillStyle = "#49603a";
+  ctx.fillRect(x + px(18), y + px(21), px(10), px(5));
+  ctx.fillRect(x + px(35), y + px(34), px(11), px(5));
+  ctx.fillRect(x + px(23), y + px(45), px(8), px(4));
+}
+
+const trees = [
+  { x: 12,  y: 16,  scale: 1.15, color: "#304832" },
+  { x: 115, y: 36,  scale: 1.05, color: "#3a5136" },
+  { x: 220, y: 12,  scale: 1.2,  color: "#2b442f" },
+  { x: 697, y: 20,  scale: 1.15, color: "#344a32" },
+  { x: 810, y: 47,  scale: 1.1,  color: "#415438" },
+  { x: 900, y: 10,  scale: 1.2,  color: "#2b442f" },
+
+  { x: 8,   y: 222, scale: 1.1,  color: "#3a5136" },
+  { x: 172, y: 213, scale: 0.9,  color: "#304832" },
+  { x: 710, y: 218, scale: 0.95, color: "#415438" },
+  { x: 865, y: 227, scale: 1.1,  color: "#304832" },
+
+  { x: 18,  y: 440, scale: 1.15, color: "#344a32" },
+  { x: 135, y: 458, scale: 1.0,  color: "#415438" },
+  { x: 275, y: 490, scale: 0.85, color: "#304832" },
+  { x: 650, y: 488, scale: 0.9,  color: "#3a5136" },
+  { x: 760, y: 445, scale: 1.1,  color: "#304832" },
+  { x: 890, y: 433, scale: 1.15, color: "#3a5136" }
+];
+
+trees.forEach((tree) => {
+  drawTree(tree.x, tree.y, tree.scale, tree.color);
+});
 
     // Hester and Pearl remain by the brook.
     drawHester(ctx, {
