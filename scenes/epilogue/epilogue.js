@@ -42,6 +42,9 @@ export function createEpilogue(canvas) {
         "Hester and Dimmesdale are buried near one",
         "another beneath a stone marked with an A."
       ]
+    },
+    {
+      type: "end"
     }
   ];
 
@@ -264,6 +267,17 @@ export function createEpilogue(canvas) {
     ctx.fillText("ENTER / CLICK: CONTINUE", 20, 169);
   }
 
+  function drawEndCard(ctx) {
+  ctx.fillStyle = "#20251f";
+  ctx.fillRect(0, 0, 320, 180);
+
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = "#f0e4c8";
+  ctx.font = "bold 18px monospace";
+  ctx.fillText("The End", 160, 90);
+}
+
   function draw(ctx, time) {
     ctx.clearRect(0, 0, 320, 180);
 
@@ -284,7 +298,10 @@ export function createEpilogue(canvas) {
       drawHesterScene(ctx, time);
     } else if (page.type === "grave") {
       drawGrave(ctx);
-    }
+    } if (page.type === "end") {
+  drawEndCard(ctx);
+  return;
+}
 
     drawCaption(ctx, page);
   }
