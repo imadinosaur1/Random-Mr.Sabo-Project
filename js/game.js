@@ -2,18 +2,24 @@ import { createOpeningScene } from "../scenes/prologue/opening.js";
 import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js";
 import { createChapterTwoTransition } from "../scenes/transitions/chapter-two.js";
 import { createChapterThreeTransition } from "../scenes/transitions/chapter-three.js";
+
 import { createInteractionSystem } from "../components/interaction-system.js";
 import { createGuidanceSystem } from "../components/guidance-system.js";
 import { createDialogueSystem } from "../components/dialogue-system.js";
-import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js";
 import { createCollisionsSystem } from "../components/collisions-system.js";
+
+import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js";
 import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
 import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
 import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
+
 import { createChapterTwoOpening } from "../scenes/chapter-two/opening-cutscene.js";
 import { createMinisterDeclineCutscene } from "../scenes/chapter-two/minister-decline-cutscene.js";
 import { createMidnightScaffoldCutscene } from "../scenes/chapter-two/midnight-scaffold-cutscene.js";
+
 import { createForestCutscene } from "../scenes/chapter-three/forest-cutscene.js";
+import { createForestScene } from "../scenes/chapter-three/forest-scene.js";
+import { createHibbinsEncounter } from "../scenes/chapter-three/hibbins-encounter.js";
 
 (() => {
   const canvas = document.querySelector("#game");
@@ -50,41 +56,58 @@ import { createForestCutscene } from "../scenes/chapter-three/forest-cutscene.js
   const interactionSystem = createInteractionSystem();
   const guidanceSystem = createGuidanceSystem();
   const dialogueSystem = createDialogueSystem(canvas);
+  const collisionsSystem = createCollisionsSystem();
+
   const openingScene = createOpeningScene(canvas);
   const chapterOneTransition = createChapterOneTransition(canvas);
   const chapterTwoTransition = createChapterTwoTransition(canvas);
+  const chapterThreeTransition = createChapterThreeTransition(canvas);
+
   const cabinCutscene = createCabinCutscene(canvas);
   const governorScene = createGovernorScene(canvas);
   const chapterTwoOpening = createChapterTwoOpening(canvas);
-  const ministerDeclineCutscene = createMinisterDeclineCutscene(canvas);
-  const midnightScaffoldCutscene = createMidnightScaffoldCutscene(canvas);
-  const chapterThreeTransition = createChapterThreeTransition(canvas);
+  const ministerDeclineCutscene =
+    createMinisterDeclineCutscene(canvas);
+  const midnightScaffoldCutscene =
+    createMidnightScaffoldCutscene(canvas);
   const forestCutscene = createForestCutscene(canvas);
-  const collisionsSystem = createCollisionsSystem();
+  const hibbinsEncounter = createHibbinsEncounter(canvas);
 
   let gameState = "start";
   let currentChapterScene = "prison";
   let previousTime = performance.now();
 
- const marketScene = createMarketScene({
-  player,
-  camera,
-  interactionSystem,
-  guidanceSystem,
-  collisionsSystem,
-  onEnterCabin: () => {
-    gameState = "cabin-cutscene";
-    cabinCutscene.start();
-  },
-  onEnterGovernorHouse: () => {
-    gameState = "governor-scene";
-    governorScene.start();
-  },
-  onEnterMidnightScaffold: () => {
-    gameState = "midnight-scaffold-cutscene";
-    midnightScaffoldCutscene.start();
-  }
-});
+  const marketScene = createMarketScene({
+    player,
+    camera,
+    interactionSystem,
+    guidanceSystem,
+    collisionsSystem,
+
+    onEnterCabin: () => {
+      gameState = "cabin-cutscene";
+      cabinCutscene.start();
+    },
+
+    onEnterGovernorHouse: () => {
+      gameState = "governor-scene";
+      governorScene.start();
+    },
+
+    onEnterMidnightScaffold: () => {
+      gameState = "midnight-scaffold-cutscene";
+      midnightScaffoldCutscene.start();
+    },
+
+    onTalkToHibbins: () => {
+      gameState = "hibbins-encounter";
+      hibbinsEncounter.start();
+    },
+
+    onReachMinisterHouse: () => {
+      gameState = "chapter-three-complete";
+    }
+  });
 
   const prisonScene = createPrisonScene({
     player,
@@ -93,6 +116,7 @@ import { createForestCutscene } from "../scenes/chapter-three/forest-cutscene.js
     guidanceSystem,
     dialogueSystem,
     collisionsSystem,
+
     onExit: () => {
       prisonScene.exit();
       currentChapterScene = "market";
@@ -100,14 +124,40 @@ import { createForestCutscene } from "../scenes/chapter-three/forest-cutscene.js
     }
   });
 
+  const forestScene = createForestScene({
+    player,
+    camera,
+    interactionSystem,
+    guidanceSystem,
+    collisionsSystem,
+
+    onReturnToTown: () => {
+      forestScene.exit();
+      currentChapterScene = "market";
+      marketScene.enterChapterThreeReturn();
+      gameState = "playing";
+    }
+  });
+
   const clamp = (value, min, max) =>
     Math.max(min, Math.min(value, max));
+
+  function getActiveScene() {
+    if (currentChapterScene === "prison") {
+      return prisonScene;
+    }
+
+    if (currentChapterScene === "forest") {
+      return forestScene;
+    }
+
+    return marketScene;
+  }
 
   function drawGame(time) {
     ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
-    const activeScene =
-      currentChapterScene === "prison" ? prisonScene : marketScene;
+    const activeScene = getActiveScene();
 
     ctx.save();
     ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
@@ -134,7 +184,6 @@ import { createForestCutscene } from "../scenes/chapter-three/forest-cutscene.js
 
     player.moving = dx !== 0 || dy !== 0;
 
-    // Keep diagonal movement at the same speed.
     if (dx && dy) {
       dx *= Math.SQRT1_2;
       dy *= Math.SQRT1_2;
@@ -163,128 +212,151 @@ import { createForestCutscene } from "../scenes/chapter-three/forest-cutscene.js
     startScreen.classList.add("is-hidden");
   });
 
-function frame(time) {
-  const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
-  previousTime = time;
+  function frame(time) {
+    const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
+    previousTime = time;
 
-  if (gameState === "opening") {
-    openingScene.update();
-    openingScene.draw(ctx, time);
+    if (gameState === "opening") {
+      openingScene.update();
+      openingScene.draw(ctx, time);
 
-    if (openingScene.finished) {
-      chapterOneTransition.start();
-      gameState = "chapter-one-transition";
+      if (openingScene.finished) {
+        chapterOneTransition.start();
+        gameState = "chapter-one-transition";
+      }
+    } else if (gameState === "chapter-one-transition") {
+      chapterOneTransition.update();
+      chapterOneTransition.draw(ctx);
+
+      if (chapterOneTransition.finished) {
+        currentChapterScene = "prison";
+        prisonScene.enter();
+        gameState = "playing";
+      }
+    } else if (gameState === "cabin-cutscene") {
+      cabinCutscene.update();
+      cabinCutscene.draw(ctx, time);
+
+      if (cabinCutscene.finished) {
+        marketScene.afterCabinCutscene();
+        currentChapterScene = "market";
+        gameState = "playing";
+      }
+    } else if (gameState === "governor-scene") {
+      governorScene.update();
+      governorScene.draw(ctx, time);
+
+      if (governorScene.finished) {
+        chapterTwoTransition.start();
+        gameState = "chapter-two-transition";
+      }
+    } else if (gameState === "chapter-two-transition") {
+      chapterTwoTransition.update();
+      chapterTwoTransition.draw(ctx, time);
+
+      if (chapterTwoTransition.finished) {
+        chapterTwoOpening.start();
+        gameState = "chapter-two-opening";
+      }
+    } else if (gameState === "chapter-two-opening") {
+      chapterTwoOpening.update();
+      chapterTwoOpening.draw(ctx, time);
+
+      if (chapterTwoOpening.finished) {
+        ministerDeclineCutscene.start();
+        gameState = "chapter-two-minister-cutscene";
+      }
+    } else if (gameState === "chapter-two-minister-cutscene") {
+      ministerDeclineCutscene.update();
+      ministerDeclineCutscene.draw(ctx, time);
+
+      if (ministerDeclineCutscene.finished) {
+        currentChapterScene = "market";
+        marketScene.enterNightWalk();
+        gameState = "playing";
+      }
+    } else if (gameState === "midnight-scaffold-cutscene") {
+      midnightScaffoldCutscene.update();
+      midnightScaffoldCutscene.draw(ctx, time);
+
+      if (midnightScaffoldCutscene.finished) {
+        chapterThreeTransition.start();
+        gameState = "chapter-three-transition";
+      }
+    } else if (gameState === "chapter-three-transition") {
+      chapterThreeTransition.update();
+      chapterThreeTransition.draw(ctx, time);
+
+      if (chapterThreeTransition.finished) {
+        forestCutscene.start();
+        gameState = "chapter-three-forest";
+      }
+    } else if (gameState === "chapter-three-forest") {
+      forestCutscene.update();
+      forestCutscene.draw(ctx, time);
+
+      if (forestCutscene.finished) {
+        currentChapterScene = "forest";
+        forestScene.enter();
+        gameState = "playing";
+      }
+    } else if (gameState === "hibbins-encounter") {
+      hibbinsEncounter.update();
+      hibbinsEncounter.draw(ctx, time);
+
+      if (hibbinsEncounter.finished) {
+        marketScene.afterHibbinsEncounter();
+        gameState = "playing";
+      }
+    } else if (gameState === "chapter-three-complete") {
+      ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+      ctx.fillStyle = "#20251f";
+      ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#f0e4c8";
+      ctx.font = "bold 12px monospace";
+      ctx.fillText("CHAPTER THREE COMPLETE", 160, 82);
+
+      ctx.font = "8px monospace";
+      ctx.fillText("ELECTION DAY IS NEAR", 160, 102);
+    } else if (gameState === "playing") {
+      dialogueSystem.update();
+
+      if (!dialogueSystem.active) {
+        updatePlayer(deltaTime);
+        interactionSystem.update(player, keys.has("e"));
+      }
+
+      // An interaction may have started a cutscene.
+      if (gameState === "playing") {
+        const activeScene = getActiveScene();
+        activeScene.update(deltaTime);
+        drawGame(time);
+      }
     }
-  } else if (gameState === "chapter-one-transition") {
-    chapterOneTransition.update();
-    chapterOneTransition.draw(ctx);
 
-    if (chapterOneTransition.finished) {
-      currentChapterScene = "prison";
-      prisonScene.enter();
-      gameState = "playing";
-    }
-  } else if (gameState === "cabin-cutscene") {
-    cabinCutscene.update();
-    cabinCutscene.draw(ctx, time);
-
-    if (cabinCutscene.finished) {
-      marketScene.afterCabinCutscene();
-      currentChapterScene = "market";
-      gameState = "playing";
-    }
-  } else if (gameState === "governor-scene") {
-    governorScene.update();
-    governorScene.draw(ctx, time);
-
-    if (governorScene.finished) {
-      chapterTwoTransition.start();
-      gameState = "chapter-two-transition";
-    }
-  } else if (gameState === "chapter-two-transition") {
-    chapterTwoTransition.update();
-    chapterTwoTransition.draw(ctx, time);
-
-    if (chapterTwoTransition.finished) {
-      chapterTwoOpening.start();
-      gameState = "chapter-two-opening";
-    }
-  } else if (gameState === "chapter-two-opening") {
-    chapterTwoOpening.update();
-    chapterTwoOpening.draw(ctx, time);
-
-    if (chapterTwoOpening.finished) {
-      ministerDeclineCutscene.start();
-      gameState = "chapter-two-minister-cutscene";
-    }
-  } else if (gameState === "chapter-two-minister-cutscene") {
-    ministerDeclineCutscene.update();
-    ministerDeclineCutscene.draw(ctx, time);
-
-    if (ministerDeclineCutscene.finished) {
-      currentChapterScene = "market";
-      marketScene.enterNightWalk();
-      gameState = "playing";
-    }
-  } else if (gameState === "midnight-scaffold-cutscene") {
-    midnightScaffoldCutscene.update();
-    midnightScaffoldCutscene.draw(ctx, time);
-
-    if (midnightScaffoldCutscene.finished) {
-      chapterThreeTransition.start();
-      gameState = "chapter-three-transition";
-    }
-  } else if (gameState === "chapter-three-transition") {
-    chapterThreeTransition.update();
-    chapterThreeTransition.draw(ctx, time);
-
-    if (chapterThreeTransition.finished) {
-      forestCutscene.start();
-      gameState = "chapter-three-forest";
-    }
-  } else if (gameState === "chapter-three-forest") {
-    forestCutscene.update();
-    forestCutscene.draw(ctx, time);
-
-    // The final forest page stays visible until the next chapter is added.
-  } else if (gameState === "playing") {
-    dialogueSystem.update();
-
-    if (!dialogueSystem.active) {
-      updatePlayer(deltaTime);
-      interactionSystem.update(player, keys.has("e"));
-    }
-
-    // An interaction may have started a cutscene.
-    if (gameState === "playing") {
-      const activeScene =
-        currentChapterScene === "prison" ? prisonScene : marketScene;
-
-      activeScene.update(deltaTime);
-      drawGame(time);
-    }
+    requestAnimationFrame(frame);
   }
+
+  window.addEventListener("keydown", (event) => {
+    const key = event.key.toLowerCase();
+
+    if (key.startsWith("arrow") || key === " ") {
+      event.preventDefault();
+    }
+
+    keys.add(key);
+  });
+
+  window.addEventListener("keyup", (event) => {
+    keys.delete(event.key.toLowerCase());
+  });
+
+  window.addEventListener("blur", () => {
+    keys.clear();
+  });
 
   requestAnimationFrame(frame);
-}
-
-window.addEventListener("keydown", (event) => {
-  const key = event.key.toLowerCase();
-
-  if (key.startsWith("arrow") || key === " ") {
-    event.preventDefault();
-  }
-
-  keys.add(key);
-});
-
-window.addEventListener("keyup", (event) => {
-  keys.delete(event.key.toLowerCase());
-});
-
-window.addEventListener("blur", () => {
-  keys.clear();
-});
-
-requestAnimationFrame(frame);
 })();

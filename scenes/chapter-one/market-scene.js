@@ -11,7 +11,9 @@ export function createMarketScene({
   collisionsSystem,
   onEnterCabin = () => {},
   onEnterGovernorHouse = () => {},
-  onEnterMidnightScaffold = () => {}
+  onEnterMidnightScaffold = () => {},
+  onTalkToHibbins = () => {},
+onReachMinisterHouse = () => {}
 }) {
   const marketWorld = {
     x: 0,
@@ -95,6 +97,36 @@ const nightScaffoldTarget = {
 
 let nightWalkMode = false;
 
+let chapterThreeMode = false;
+
+const ministerHouseObstacle = {
+  x: 820,
+  y: 285,
+  width: 80,
+  height: 64
+};
+
+const chapterThreeObstacles = [
+  ...marketObstacles,
+  ministerHouseObstacle
+];
+
+const hibbinsTarget = {
+  id: "mistress-hibbins",
+  x: 520,
+  y: 255,
+  label: "Speak with Mistress Hibbins",
+  onInteract: onTalkToHibbins
+};
+
+const ministerHouseTarget = {
+  id: "dimmesdale-house",
+  x: 860,
+  y: 360,
+  label: "Enter the minister's house",
+  onInteract: onReachMinisterHouse
+};
+
 function afterCabinCutscene() {
   interactionSystem.setTargets([governorHouseTarget]);
   guidanceSystem.setTargets([governorHouseTarget]);
@@ -117,6 +149,7 @@ function afterGovernorScene() {
 
 function enterNightWalk() {
   nightWalkMode = true;
+  chapterThreeMode = false;
 
   // Dimmesdale starts across the square from the scaffold.
   player.x = 430;
@@ -142,6 +175,40 @@ function enterNightWalk() {
     id: "walk-to-scaffold-at-night",
     text: "Walk to the scaffold",
     targetId: "night-scaffold"
+  });
+}
+
+function enterChapterThreeReturn() {
+  chapterThreeMode = true;
+  nightWalkMode = false;
+
+  player.x = 730;
+  player.y = 365;
+  player.facing = "left";
+  player.moving = false;
+
+  camera.x = Math.max(0, Math.min(player.x - 160, 640));
+  camera.y = Math.max(0, Math.min(player.y - 90, 420));
+
+  collisionsSystem.clear();
+  collisionsSystem.setObstacles(chapterThreeObstacles);
+
+  interactionSystem.setTargets([hibbinsTarget]);
+  guidanceSystem.setTargets([hibbinsTarget]);
+  guidanceSystem.setObjective({
+    id: "speak-with-hibbins",
+    text: "Speak with Mistress Hibbins",
+    targetId: "mistress-hibbins"
+  });
+}
+
+function afterHibbinsEncounter() {
+  interactionSystem.setTargets([ministerHouseTarget]);
+  guidanceSystem.setTargets([ministerHouseTarget]);
+  guidanceSystem.setObjective({
+    id: "go-home",
+    text: "Go to Dimmesdale's house",
+    targetId: "dimmesdale-house"
   });
 }
 
@@ -173,6 +240,7 @@ function enterNightWalk() {
     });
 
     nightWalkMode = false;
+    chapterThreeMode = false;
 
   }
 
@@ -192,274 +260,314 @@ function enterNightWalk() {
   }
 
   function draw(ctx, time) {
-    function drawBuilding(x, y, width, height, wallColor, roofColor) {
-      // Roof and shadow
-      ctx.fillStyle = "#302820";
-      ctx.fillRect(x - 4, y - 5, width + 8, 22);
+  function drawBuilding(x, y, width, height, wallColor, roofColor) {
+    // Roof and shadow
+    ctx.fillStyle = "#302820";
+    ctx.fillRect(x - 4, y - 5, width + 8, 22);
 
-      ctx.fillStyle = roofColor;
-      ctx.fillRect(x, y, width, 15);
-      ctx.fillRect(x + 5, y - 4, width - 10, 5);
+    ctx.fillStyle = roofColor;
+    ctx.fillRect(x, y, width, 15);
+    ctx.fillRect(x + 5, y - 4, width - 10, 5);
 
-      // Timber walls
-      ctx.fillStyle = wallColor;
-      ctx.fillRect(x + 4, y + 15, width - 8, height - 15);
+    // Timber walls
+    ctx.fillStyle = wallColor;
+    ctx.fillRect(x + 4, y + 15, width - 8, height - 15);
 
-      ctx.fillStyle = "#48392c";
-      ctx.fillRect(x + 9, y + 18, 3, height - 22);
-      ctx.fillRect(x + width - 13, y + 18, 3, height - 22);
+    ctx.fillStyle = "#48392c";
+    ctx.fillRect(x + 9, y + 18, 3, height - 22);
+    ctx.fillRect(x + width - 13, y + 18, 3, height - 22);
 
-      // Door and windows
-      ctx.fillStyle = "#352820";
-      ctx.fillRect(x + width / 2 - 7, y + height - 25, 14, 25);
+    // Door and windows
+    ctx.fillStyle = "#352820";
+    ctx.fillRect(x + width / 2 - 7, y + height - 25, 14, 25);
 
-      ctx.fillStyle = "#c0a16d";
-      ctx.fillRect(x + 13, y + 25, 13, 12);
-      ctx.fillRect(x + width - 26, y + 25, 13, 12);
-    }
+    ctx.fillStyle = "#c0a16d";
+    ctx.fillRect(x + 13, y + 25, 13, 12);
+    ctx.fillRect(x + width - 26, y + 25, 13, 12);
+  }
 
-    function drawVillager(x, y, coatColor) {
-      ctx.fillStyle = "#c99a70";
-      ctx.fillRect(x - 3, y - 10, 6, 6);
+  function drawVillager(x, y, coatColor) {
+    ctx.fillStyle = "#c99a70";
+    ctx.fillRect(x - 3, y - 10, 6, 6);
 
-      ctx.fillStyle = "#352820";
-      ctx.fillRect(x - 4, y - 12, 8, 3);
+    ctx.fillStyle = "#352820";
+    ctx.fillRect(x - 4, y - 12, 8, 3);
 
-      ctx.fillStyle = coatColor;
-      ctx.fillRect(x - 5, y - 4, 10, 11);
+    ctx.fillStyle = coatColor;
+    ctx.fillRect(x - 5, y - 4, 10, 11);
 
-      ctx.fillStyle = "#302820";
-      ctx.fillRect(x - 4, y + 7, 3, 4);
-      ctx.fillRect(x + 1, y + 7, 3, 4);
-    }
+    ctx.fillStyle = "#302820";
+    ctx.fillRect(x - 4, y + 7, 3, 4);
+    ctx.fillRect(x + 1, y + 7, 3, 4);
+  }
 
-    // Grass and market square
-    ctx.fillStyle = "#566044";
-    ctx.fillRect(0, 0, marketWorld.width, marketWorld.height);
+  function drawHibbins(x, y) {
+    // Dark hood and dress
+    ctx.fillStyle = "#191d20";
+    ctx.fillRect(x - 8, y - 21, 16, 12);
+    ctx.fillRect(x - 10, y - 9, 20, 23);
 
-    ctx.fillStyle = "#77705d";
-    ctx.fillRect(125, 105, 420, 245);
+    // Face
+    ctx.fillStyle = "#c99a70";
+    ctx.fillRect(x - 4, y - 14, 8, 8);
 
-    ctx.fillStyle = "#b69c68";
-ctx.fillRect(0, 505, marketWorld.width, 10);
+    // Eyes
+    ctx.fillStyle = "#302820";
+    ctx.fillRect(x - 2, y - 11, 2, 2);
+    ctx.fillRect(x + 2, y - 11, 2, 2);
+  }
 
-ctx.fillStyle = "#4d6970";
-ctx.fillRect(0, 515, marketWorld.width, marketWorld.height - 515);
-
- // Prison in Prison Lane, close to the marketplace.
-drawBuilding(18, 180, 88, 68, "#51483b", "#302d28");
-
-ctx.fillStyle = "#29251f";
-ctx.fillRect(53, 220, 18, 28);
-
-// Rosebush on the ground beside the prison door.
-ctx.fillStyle = "#315039";
-ctx.fillRect(28, 257, 22, 7);
-ctx.fillRect(31, 251, 16, 7);
-ctx.fillRect(36, 247, 9, 5);
-
-ctx.fillStyle = "#a84c4b";
-ctx.fillRect(32, 250, 3, 3);
-ctx.fillRect(41, 254, 3, 3);
-
-// Short lane from the prison to the square.
-ctx.strokeStyle = "#806848";
-ctx.lineWidth = 18;
-ctx.beginPath();
-ctx.moveTo(105, 220);
-ctx.lineTo(145, 220);
-ctx.stroke();
-
-// Governor Bellingham's mansion on a side street.
-drawBuilding(660, 110, 145, 104, "#b7aa8d", "#514235");
-
-// Light stucco and small glass-like highlights on the front.
-ctx.fillStyle = "#d0c5a4";
-ctx.fillRect(666, 129, 133, 13);
-
-ctx.fillStyle = "#e0d9bc";
-ctx.fillRect(674, 133, 3, 3);
-ctx.fillRect(692, 136, 3, 3);
-ctx.fillRect(745, 131, 3, 3);
-ctx.fillRect(777, 137, 3, 3);
-
-// Short branch from the main path to the Governor's house.
-ctx.strokeStyle = "#806848";
-ctx.lineWidth = 20;
-ctx.lineCap = "butt";
-ctx.lineJoin = "round";
-ctx.beginPath();
-ctx.moveTo(640, 280); // junction on the main cabin path
-ctx.lineTo(690, 260);
-ctx.lineTo(732, 225); // just outside the mansion entrance
-ctx.stroke();
-
-// Garden fence, moved up with an opening for the side path.
-ctx.fillStyle = "#493a2c";
-ctx.fillRect(645, 235, 65, 4);
-ctx.fillRect(750, 235, 70, 4);
-ctx.fillRect(645, 235, 4, 36);
-ctx.fillRect(816, 235, 4, 36);
-ctx.fillRect(645, 267, 175, 4);
-
-// Fruit tree, moved up with the garden.
-ctx.fillStyle = "#574633";
-ctx.fillRect(790, 225, 6, 22);
-
-ctx.fillStyle = "#3b5938";
-ctx.fillRect(780, 213, 26, 18);
-
-ctx.fillStyle = "#9b6545";
-ctx.fillRect(785, 218, 4, 4);
-ctx.fillRect(798, 224, 4, 4);
-
-    // Uneven square stones
-    const stoneColors = ["#827a65", "#746d5c", "#8b8068", "#706a59"];
-
-    for (let row = 0; row < 8; row++) {
-      for (let col = 0; col < 12; col++) {
-        const x = 133 + col * 34 + (row % 2) * 12;
-        const y = 112 + row * 29;
-
-        ctx.fillStyle = stoneColors[(row + col) % stoneColors.length];
-        ctx.fillRect(x, y, 30, 24);
-      }
-    }
-
-    // Road through the square toward the cabin
-    ctx.strokeStyle = "#806848";
-    ctx.lineWidth = 34;
-    ctx.lineCap = "square";
-    ctx.beginPath();
-    ctx.moveTo(195, 315);
-    ctx.lineTo(225, 260);
-    ctx.lineTo(345, 260);
-    ctx.lineTo(430, 205);
-    ctx.lineTo(540, 220);
-    ctx.lineTo(640, 280);
-    ctx.lineTo(730, 350);
-    ctx.lineTo(cabinTarget.x, cabinTarget.y + 20);
-    ctx.stroke();
-
-    // Meetinghouse on the western side of the square
-    drawBuilding(42, 75, 112, 94, "#66543f", "#40352d");
-
-    // Meetinghouse tower
-    ctx.fillStyle = "#40352d";
-    ctx.fillRect(80, 42, 38, 36);
-    ctx.fillRect(87, 28, 24, 16);
-    ctx.fillRect(94, 16, 10, 14);
-
-    // Pillory scaffold and wooden steps
-    ctx.fillStyle = "#443326";
-    ctx.fillRect(159, 210, 80, 8);
-    ctx.fillRect(167, 218, 5, 18);
-    ctx.fillRect(226, 218, 5, 18);
-    ctx.fillRect(151, 236, 28, 5);
-    ctx.fillRect(145, 241, 34, 5);
-
-    // Pillory frame
-    ctx.fillStyle = "#5a412c";
-    ctx.fillRect(177, 181, 5, 29);
-    ctx.fillRect(216, 181, 5, 29);
-    ctx.fillRect(177, 181, 44, 5);
-
-    ctx.fillStyle = "#29251f";
-    ctx.fillRect(188, 190, 20, 4);
-    ctx.fillRect(196, 185, 4, 14);
-
-    // Buildings surrounding the square
-    drawBuilding(170, 28, 94, 74, "#755b43", "#49372c");
-    drawBuilding(278, 22, 98, 80, "#806447", "#46372d");
-    drawBuilding(390, 30, 102, 72, "#705940", "#49372c");
-    drawBuilding(500, 48, 104, 78, "#806447", "#49372c");
-
-    drawBuilding(22, 287, 105, 86, "#755b43", "#49372c");
-    drawBuilding(143, 330, 104, 68, "#806447", "#46372d");
-    drawBuilding(386, 342, 108, 66, "#705940", "#49372c");
-    drawBuilding(510, 284, 104, 88, "#806447", "#49372c");
-
-    // Market stalls
-    const stalls = [
-      { x: 285, y: 145, color: "#8f4938" },
-      { x: 350, y: 152, color: "#6c5840" },
-      { x: 415, y: 137, color: "#7c3f37" }
-    ];
-
-    for (const stall of stalls) {
-      ctx.fillStyle = "#493a2c";
-      ctx.fillRect(stall.x, stall.y + 19, 48, 25);
-
-      ctx.fillStyle = stall.color;
-      ctx.fillRect(stall.x - 3, stall.y, 54, 17);
-
-      ctx.fillStyle = "#d2b57c";
-      ctx.fillRect(stall.x + 9, stall.y, 7, 17);
-      ctx.fillRect(stall.x + 31, stall.y, 7, 17);
-
-      ctx.fillStyle = "#c1a06c";
-      ctx.fillRect(stall.x - 3, stall.y + 17, 54, 4);
-    }
-
-    // Hester's cabin at the far end of the road
-    drawBuilding(
-  cabinTarget.x - 30,
-  cabinTarget.y - 55,
-  62,
-  47,
-  "#796047",
-  "#45352b"
-);
-
-    if (!nightWalkMode) {
-  drawVillager(145, 208, "#514239");
-  drawVillager(132, 226, "#393c39");
-  drawVillager(250, 199, "#57433c");
-  drawVillager(258, 221, "#3f493b");
-  drawVillager(325, 230, "#52463a");
-  drawVillager(375, 207, "#45443c");
-  drawVillager(465, 246, "#5a4139");
-  drawVillager(490, 225, "#45483c");
-}
-
-   // Darken the same town for the nighttime walk.
-if (nightWalkMode) {
-  ctx.fillStyle = "rgba(8, 13, 29, 0.68)";
+  // Grass and market square
+  ctx.fillStyle = "#566044";
   ctx.fillRect(0, 0, marketWorld.width, marketWorld.height);
 
-  // Lit windows help the town remain visible at night.
-  ctx.fillStyle = "#b69b62";
-  [
-    [185, 56], [240, 56],
-    [294, 50], [350, 50],
-    [407, 59], [462, 59],
-    [522, 77], [580, 77],
-    [38, 320], [105, 320],
-    [160, 363], [220, 363],
-    [405, 375], [470, 375],
-    [526, 318], [592, 318],
-    [682, 140], [776, 140]
-  ].forEach(([x, y]) => {
-    ctx.fillRect(x, y, 7, 8);
-  });
-}
+  ctx.fillStyle = "#77705d";
+  ctx.fillRect(125, 105, 420, 245);
 
-// Draw the character for the current chapter.
-const characterScale = nightWalkMode ? 0.75 : 1.25;
+  // Shoreline and water
+  ctx.fillStyle = "#b69c68";
+  ctx.fillRect(0, 505, marketWorld.width, 10);
 
-ctx.save();
-ctx.translate(player.x, player.y);
-ctx.scale(characterScale, characterScale);
-ctx.translate(-player.x, -player.y);
+  ctx.fillStyle = "#4d6970";
+  ctx.fillRect(
+    0,
+    515,
+    marketWorld.width,
+    marketWorld.height - 515
+  );
 
-if (nightWalkMode) {
-  drawDimmesdale(ctx, player, time);
-} else {
-  drawHester(ctx, player, time);
-}
+  // Prison in Prison Lane
+  drawBuilding(18, 180, 88, 68, "#51483b", "#302d28");
 
-ctx.restore();
+  ctx.fillStyle = "#29251f";
+  ctx.fillRect(53, 220, 18, 28);
+
+  // Rosebush beside the prison door
+  ctx.fillStyle = "#315039";
+  ctx.fillRect(28, 257, 22, 7);
+  ctx.fillRect(31, 251, 16, 7);
+  ctx.fillRect(36, 247, 9, 5);
+
+  ctx.fillStyle = "#a84c4b";
+  ctx.fillRect(32, 250, 3, 3);
+  ctx.fillRect(41, 254, 3, 3);
+
+  // Lane from the prison to the square
+  ctx.strokeStyle = "#806848";
+  ctx.lineWidth = 18;
+  ctx.beginPath();
+  ctx.moveTo(105, 220);
+  ctx.lineTo(145, 220);
+  ctx.stroke();
+
+  // Governor Bellingham's mansion
+  drawBuilding(660, 110, 145, 104, "#b7aa8d", "#514235");
+
+  ctx.fillStyle = "#d0c5a4";
+  ctx.fillRect(666, 129, 133, 13);
+
+  ctx.fillStyle = "#e0d9bc";
+  ctx.fillRect(674, 133, 3, 3);
+  ctx.fillRect(692, 136, 3, 3);
+  ctx.fillRect(745, 131, 3, 3);
+  ctx.fillRect(777, 137, 3, 3);
+
+  // Side path to the Governor's house
+  ctx.strokeStyle = "#806848";
+  ctx.lineWidth = 20;
+  ctx.lineCap = "butt";
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.moveTo(640, 280);
+  ctx.lineTo(690, 260);
+  ctx.lineTo(732, 225);
+  ctx.stroke();
+
+  // Governor's garden fence
+  ctx.fillStyle = "#493a2c";
+  ctx.fillRect(645, 235, 65, 4);
+  ctx.fillRect(750, 235, 70, 4);
+  ctx.fillRect(645, 235, 4, 36);
+  ctx.fillRect(816, 235, 4, 36);
+  ctx.fillRect(645, 267, 175, 4);
+
+  // Fruit tree
+  ctx.fillStyle = "#574633";
+  ctx.fillRect(790, 225, 6, 22);
+
+  ctx.fillStyle = "#3b5938";
+  ctx.fillRect(780, 213, 26, 18);
+
+  ctx.fillStyle = "#9b6545";
+  ctx.fillRect(785, 218, 4, 4);
+  ctx.fillRect(798, 224, 4, 4);
+
+  // Uneven square stones
+  const stoneColors = ["#827a65", "#746d5c", "#8b8068", "#706a59"];
+
+  for (let row = 0; row < 8; row++) {
+    for (let col = 0; col < 12; col++) {
+      const x = 133 + col * 34 + (row % 2) * 12;
+      const y = 112 + row * 29;
+
+      ctx.fillStyle = stoneColors[(row + col) % stoneColors.length];
+      ctx.fillRect(x, y, 30, 24);
+    }
   }
+
+  // Main road through the square and toward Hester's cabin
+  ctx.strokeStyle = "#806848";
+  ctx.lineWidth = 34;
+  ctx.lineCap = "square";
+  ctx.beginPath();
+  ctx.moveTo(195, 315);
+  ctx.lineTo(225, 260);
+  ctx.lineTo(345, 260);
+  ctx.lineTo(430, 205);
+  ctx.lineTo(540, 220);
+  ctx.lineTo(640, 280);
+  ctx.lineTo(730, 350);
+  ctx.lineTo(cabinTarget.x, cabinTarget.y + 20);
+  ctx.stroke();
+
+  // Meetinghouse
+  drawBuilding(42, 75, 112, 94, "#66543f", "#40352d");
+
+  // Meetinghouse tower
+  ctx.fillStyle = "#40352d";
+  ctx.fillRect(80, 42, 38, 36);
+  ctx.fillRect(87, 28, 24, 16);
+  ctx.fillRect(94, 16, 10, 14);
+
+  // Pillory scaffold and steps
+  ctx.fillStyle = "#443326";
+  ctx.fillRect(159, 210, 80, 8);
+  ctx.fillRect(167, 218, 5, 18);
+  ctx.fillRect(226, 218, 5, 18);
+  ctx.fillRect(151, 236, 28, 5);
+  ctx.fillRect(145, 241, 34, 5);
+
+  // Pillory frame
+  ctx.fillStyle = "#5a412c";
+  ctx.fillRect(177, 181, 5, 29);
+  ctx.fillRect(216, 181, 5, 29);
+  ctx.fillRect(177, 181, 44, 5);
+
+  ctx.fillStyle = "#29251f";
+  ctx.fillRect(188, 190, 20, 4);
+  ctx.fillRect(196, 185, 4, 14);
+
+  // Buildings around the square
+  drawBuilding(170, 28, 94, 74, "#755b43", "#49372c");
+  drawBuilding(278, 22, 98, 80, "#806447", "#46372d");
+  drawBuilding(390, 30, 102, 72, "#705940", "#49372c");
+  drawBuilding(500, 48, 104, 78, "#806447", "#49372c");
+
+  drawBuilding(22, 287, 105, 86, "#755b43", "#49372c");
+  drawBuilding(143, 330, 104, 68, "#806447", "#46372d");
+  drawBuilding(386, 342, 108, 66, "#705940", "#49372c");
+  drawBuilding(510, 284, 104, 88, "#806447", "#49372c");
+
+  // Market stalls
+  const stalls = [
+    { x: 285, y: 145, color: "#8f4938" },
+    { x: 350, y: 152, color: "#6c5840" },
+    { x: 415, y: 137, color: "#7c3f37" }
+  ];
+
+  for (const stall of stalls) {
+    ctx.fillStyle = "#493a2c";
+    ctx.fillRect(stall.x, stall.y + 19, 48, 25);
+
+    ctx.fillStyle = stall.color;
+    ctx.fillRect(stall.x - 3, stall.y, 54, 17);
+
+    ctx.fillStyle = "#d2b57c";
+    ctx.fillRect(stall.x + 9, stall.y, 7, 17);
+    ctx.fillRect(stall.x + 31, stall.y, 7, 17);
+
+    ctx.fillStyle = "#c1a06c";
+    ctx.fillRect(stall.x - 3, stall.y + 17, 54, 4);
+  }
+
+  // Hester's cabin at the far end of the road
+  drawBuilding(
+    cabinTarget.x - 30,
+    cabinTarget.y - 55,
+    62,
+    47,
+    "#796047",
+    "#45352b"
+  );
+
+  // Chapter Three town path, minister's house, and Mistress Hibbins
+  if (chapterThreeMode) {
+    ctx.strokeStyle = "#806848";
+    ctx.lineWidth = 24;
+    ctx.lineCap = "square";
+    ctx.beginPath();
+    ctx.moveTo(640, 280);
+    ctx.lineTo(730, 350);
+    ctx.lineTo(860, 350);
+    ctx.stroke();
+
+    drawBuilding(820, 285, 80, 64, "#715844", "#332b26");
+    drawHibbins(520, 255);
+  }
+
+  // Townspeople are absent during the nighttime walk.
+  if (!nightWalkMode) {
+    drawVillager(145, 208, "#514239");
+    drawVillager(132, 226, "#393c39");
+    drawVillager(250, 199, "#57433c");
+    drawVillager(258, 221, "#3f493b");
+    drawVillager(325, 230, "#52463a");
+    drawVillager(375, 207, "#45443c");
+    drawVillager(465, 246, "#5a4139");
+    drawVillager(490, 225, "#45483c");
+  }
+
+  // Night overlay for Dimmesdale's walk from the midnight scaffold.
+  if (nightWalkMode) {
+    ctx.fillStyle = "rgba(8, 13, 29, 0.68)";
+    ctx.fillRect(0, 0, marketWorld.width, marketWorld.height);
+
+    ctx.fillStyle = "#b69b62";
+    [
+      [185, 56], [240, 56],
+      [294, 50], [350, 50],
+      [407, 59], [462, 59],
+      [522, 77], [580, 77],
+      [38, 320], [105, 320],
+      [160, 363], [220, 363],
+      [405, 375], [470, 375],
+      [526, 318], [592, 318],
+      [682, 140], [776, 140]
+    ].forEach(([x, y]) => {
+      ctx.fillRect(x, y, 7, 8);
+    });
+  }
+
+  // Draw the correct player character at the appropriate scale.
+  const characterScale = chapterThreeMode
+    ? 0.85
+    : nightWalkMode
+      ? 0.75
+      : 1.25;
+
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.scale(characterScale, characterScale);
+  ctx.translate(-player.x, -player.y);
+
+  if (chapterThreeMode || nightWalkMode) {
+    drawDimmesdale(ctx, player, time);
+  } else {
+    drawHester(ctx, player, time);
+  }
+
+  ctx.restore();
+}
 
   function exit() {
     collisionsSystem.clear();
@@ -472,6 +580,8 @@ ctx.restore();
     draw,
     exit,
     afterCabinCutscene,
-    afterGovernorScene
+    afterGovernorScene,
+    enterChapterThreeReturn,
+    afterHibbinsEncounter,
   };
 }
