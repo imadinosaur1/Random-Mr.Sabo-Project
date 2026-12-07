@@ -1,25 +1,48 @@
 import { createOpeningScene } from "../scenes/prologue/opening.js";
-import { createChapterOneTransition } from "../scenes/transitions/chapter-one.js";
-import { createChapterTwoTransition } from "../scenes/transitions/chapter-two.js";
-import { createChapterThreeTransition } from "../scenes/transitions/chapter-three.js";
 
-import { createInteractionSystem } from "../components/interaction-system.js";
-import { createGuidanceSystem } from "../components/guidance-system.js";
-import { createDialogueSystem } from "../components/dialogue-system.js";
-import { createCollisionsSystem } from "../components/collisions-system.js";
+import { createChapterOneTransition } from
+  "../scenes/transitions/chapter-one.js";
+import { createChapterTwoTransition } from
+  "../scenes/transitions/chapter-two.js";
+import { createChapterThreeTransition } from
+  "../scenes/transitions/chapter-three.js";
 
-import { createPrisonScene } from "../scenes/chapter-one/prison-scene.js";
-import { createMarketScene } from "../scenes/chapter-one/market-scene.js";
-import { createCabinCutscene } from "../scenes/chapter-one/cabin-cutscene.js";
-import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
+import { createInteractionSystem } from
+  "../components/interaction-system.js";
+import { createGuidanceSystem } from
+  "../components/guidance-system.js";
+import { createDialogueSystem } from
+  "../components/dialogue-system.js";
+import { createCollisionsSystem } from
+  "../components/collisions-system.js";
 
-import { createChapterTwoOpening } from "../scenes/chapter-two/opening-cutscene.js";
-import { createMinisterDeclineCutscene } from "../scenes/chapter-two/minister-decline-cutscene.js";
-import { createMidnightScaffoldCutscene } from "../scenes/chapter-two/midnight-scaffold-cutscene.js";
+import { createPrisonScene } from
+  "../scenes/chapter-one/prison-scene.js";
+import { createMarketScene } from
+  "../scenes/chapter-one/market-scene.js";
+import { createCabinCutscene } from
+  "../scenes/chapter-one/cabin-cutscene.js";
+import { createGovernorScene } from
+  "../scenes/chapter-one/governor-scene.js";
 
-import { createForestCutscene } from "../scenes/chapter-three/forest-cutscene.js";
-import { createForestScene } from "../scenes/chapter-three/forest-scene.js";
-import { createHibbinsEncounter } from "../scenes/chapter-three/hibbins-encounter.js";
+import { createChapterTwoOpening } from
+  "../scenes/chapter-two/opening-cutscene.js";
+import { createMinisterDeclineCutscene } from
+  "../scenes/chapter-two/minister-decline-cutscene.js";
+import { createMidnightScaffoldCutscene } from
+  "../scenes/chapter-two/midnight-scaffold-cutscene.js";
+
+import { createForestCutscene } from
+  "../scenes/chapter-three/forest-cutscene.js";
+import { createForestScene } from
+  "../scenes/chapter-three/forest-scene.js";
+import { createHibbinsEncounter } from
+  "../scenes/chapter-three/hibbins-encounter.js";
+
+import { createChapterFourOpening } from
+  "../scenes/chapter-four/opening-cutscene.js";
+import { createChapterFourRevelation } from
+  "../scenes/chapter-four/revelation-cutscene.js";
 
 (() => {
   const canvas = document.querySelector("#game");
@@ -73,6 +96,10 @@ import { createHibbinsEncounter } from "../scenes/chapter-three/hibbins-encounte
   const forestCutscene = createForestCutscene(canvas);
   const hibbinsEncounter = createHibbinsEncounter(canvas);
 
+  const chapterFourOpening = createChapterFourOpening(canvas);
+  const chapterFourRevelation =
+    createChapterFourRevelation(canvas);
+
   let gameState = "start";
   let currentChapterScene = "prison";
   let previousTime = performance.now();
@@ -106,6 +133,11 @@ import { createHibbinsEncounter } from "../scenes/chapter-three/hibbins-encounte
 
     onReachMinisterHouse: () => {
       gameState = "chapter-three-complete";
+    },
+
+    onBeginFinalRevelation: () => {
+      gameState = "chapter-four-revelation";
+      chapterFourRevelation.start();
     }
   });
 
@@ -317,10 +349,33 @@ import { createHibbinsEncounter } from "../scenes/chapter-three/hibbins-encounte
       ctx.textBaseline = "middle";
       ctx.fillStyle = "#f0e4c8";
       ctx.font = "bold 12px monospace";
-      ctx.fillText("CHAPTER THREE COMPLETE", 160, 82);
+      ctx.fillText("CHAPTER THREE COMPLETE", 160, 78);
 
       ctx.font = "8px monospace";
-      ctx.fillText("ELECTION DAY IS NEAR", 160, 102);
+      ctx.fillText("ELECTION DAY IS NEAR", 160, 98);
+
+      ctx.font = "7px monospace";
+      ctx.fillText("PRESS ENTER FOR CHAPTER FOUR", 160, 120);
+
+      if (keys.has("enter")) {
+        chapterFourOpening.start();
+        gameState = "chapter-four-opening";
+      }
+    } else if (gameState === "chapter-four-opening") {
+      chapterFourOpening.update();
+      chapterFourOpening.draw(ctx, time);
+
+      if (chapterFourOpening.finished) {
+        currentChapterScene = "market";
+        marketScene.enterChapterFourElection();
+        gameState = "playing";
+      }
+    } else if (gameState === "chapter-four-revelation") {
+      chapterFourRevelation.update();
+      chapterFourRevelation.draw(ctx, time);
+
+      // The final scaffold image remains visible.
+      // Chillingworth's later death is reserved for the epilogue.
     } else if (gameState === "playing") {
       dialogueSystem.update();
 
