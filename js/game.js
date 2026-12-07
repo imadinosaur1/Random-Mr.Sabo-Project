@@ -239,6 +239,7 @@ function frame(time) {
     const activeScene =
       currentChapterScene === "prison" ? prisonScene : marketScene;
 
+    updatePlayer(deltaTime);
     activeScene.update(deltaTime);
     drawGame(time);
   }
