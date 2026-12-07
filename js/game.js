@@ -13,6 +13,7 @@ import { createGovernorScene } from "../scenes/chapter-one/governor-scene.js";
 import { createChapterTwoOpening } from "../scenes/chapter-two/opening-cutscene.js";
 import { createMinisterDeclineCutscene } from "../scenes/chapter-two/minister-decline-cutscene.js";
 import { createMidnightScaffoldCutscene } from "../scenes/chapter-two/midnight-scaffold-cutscene.js";
+import { createForestCutscene } from "../scenes/chapter-three/forest-cutscene.js";
 
 (() => {
   const canvas = document.querySelector("#game");
@@ -58,6 +59,7 @@ import { createMidnightScaffoldCutscene } from "../scenes/chapter-two/midnight-s
   const ministerDeclineCutscene = createMinisterDeclineCutscene(canvas);
   const midnightScaffoldCutscene = createMidnightScaffoldCutscene(canvas);
   const chapterThreeTransition = createChapterThreeTransition(canvas);
+  const forestCutscene = createForestCutscene(canvas);
   const collisionsSystem = createCollisionsSystem();
 
   let gameState = "start";
@@ -236,7 +238,15 @@ function frame(time) {
     chapterThreeTransition.update();
     chapterThreeTransition.draw(ctx, time);
 
-    // The card remains visible until the playable forest scene is added.
+    if (chapterThreeTransition.finished) {
+      forestCutscene.start();
+      gameState = "chapter-three-forest";
+    }
+  } else if (gameState === "chapter-three-forest") {
+    forestCutscene.update();
+    forestCutscene.draw(ctx, time);
+
+    // The final forest page stays visible until the next chapter is added.
   } else if (gameState === "playing") {
     dialogueSystem.update();
 
