@@ -44,6 +44,8 @@ import { createChapterFourOpening } from
 import { createChapterFourRevelation } from
   "../scenes/chapter-four/revelation-cutscene.js";
 
+  import { createEpilogue } from "../scenes/epilogue/epilogue.js";
+
 (() => {
   const canvas = document.querySelector("#game");
   const ctx = canvas.getContext("2d");
@@ -99,6 +101,8 @@ import { createChapterFourRevelation } from
   const chapterFourOpening = createChapterFourOpening(canvas);
   const chapterFourRevelation =
     createChapterFourRevelation(canvas);
+
+  const epilogue = createEpilogue(canvas);
 
   let gameState = "start";
   let currentChapterScene = "prison";
@@ -245,155 +249,162 @@ import { createChapterFourRevelation } from
   });
 
   function frame(time) {
-    const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
-    previousTime = time;
+  const deltaTime = Math.min((time - previousTime) / 1000, 0.05);
+  previousTime = time;
 
-    if (gameState === "opening") {
-      openingScene.update();
-      openingScene.draw(ctx, time);
+  if (gameState === "opening") {
+    openingScene.update();
+    openingScene.draw(ctx, time);
 
-      if (openingScene.finished) {
-        chapterOneTransition.start();
-        gameState = "chapter-one-transition";
-      }
-    } else if (gameState === "chapter-one-transition") {
-      chapterOneTransition.update();
-      chapterOneTransition.draw(ctx);
+    if (openingScene.finished) {
+      chapterOneTransition.start();
+      gameState = "chapter-one-transition";
+    }
+  } else if (gameState === "chapter-one-transition") {
+    chapterOneTransition.update();
+    chapterOneTransition.draw(ctx);
 
-      if (chapterOneTransition.finished) {
-        currentChapterScene = "prison";
-        prisonScene.enter();
-        gameState = "playing";
-      }
-    } else if (gameState === "cabin-cutscene") {
-      cabinCutscene.update();
-      cabinCutscene.draw(ctx, time);
+    if (chapterOneTransition.finished) {
+      currentChapterScene = "prison";
+      prisonScene.enter();
+      gameState = "playing";
+    }
+  } else if (gameState === "cabin-cutscene") {
+    cabinCutscene.update();
+    cabinCutscene.draw(ctx, time);
 
-      if (cabinCutscene.finished) {
-        marketScene.afterCabinCutscene();
-        currentChapterScene = "market";
-        gameState = "playing";
-      }
-    } else if (gameState === "governor-scene") {
-      governorScene.update();
-      governorScene.draw(ctx, time);
+    if (cabinCutscene.finished) {
+      marketScene.afterCabinCutscene();
+      currentChapterScene = "market";
+      gameState = "playing";
+    }
+  } else if (gameState === "governor-scene") {
+    governorScene.update();
+    governorScene.draw(ctx, time);
 
-      if (governorScene.finished) {
-        chapterTwoTransition.start();
-        gameState = "chapter-two-transition";
-      }
-    } else if (gameState === "chapter-two-transition") {
-      chapterTwoTransition.update();
-      chapterTwoTransition.draw(ctx, time);
+    if (governorScene.finished) {
+      chapterTwoTransition.start();
+      gameState = "chapter-two-transition";
+    }
+  } else if (gameState === "chapter-two-transition") {
+    chapterTwoTransition.update();
+    chapterTwoTransition.draw(ctx, time);
 
-      if (chapterTwoTransition.finished) {
-        chapterTwoOpening.start();
-        gameState = "chapter-two-opening";
-      }
-    } else if (gameState === "chapter-two-opening") {
-      chapterTwoOpening.update();
-      chapterTwoOpening.draw(ctx, time);
+    if (chapterTwoTransition.finished) {
+      chapterTwoOpening.start();
+      gameState = "chapter-two-opening";
+    }
+  } else if (gameState === "chapter-two-opening") {
+    chapterTwoOpening.update();
+    chapterTwoOpening.draw(ctx, time);
 
-      if (chapterTwoOpening.finished) {
-        ministerDeclineCutscene.start();
-        gameState = "chapter-two-minister-cutscene";
-      }
-    } else if (gameState === "chapter-two-minister-cutscene") {
-      ministerDeclineCutscene.update();
-      ministerDeclineCutscene.draw(ctx, time);
+    if (chapterTwoOpening.finished) {
+      ministerDeclineCutscene.start();
+      gameState = "chapter-two-minister-cutscene";
+    }
+  } else if (gameState === "chapter-two-minister-cutscene") {
+    ministerDeclineCutscene.update();
+    ministerDeclineCutscene.draw(ctx, time);
 
-      if (ministerDeclineCutscene.finished) {
-        currentChapterScene = "market";
-        marketScene.enterNightWalk();
-        gameState = "playing";
-      }
-    } else if (gameState === "midnight-scaffold-cutscene") {
-      midnightScaffoldCutscene.update();
-      midnightScaffoldCutscene.draw(ctx, time);
+    if (ministerDeclineCutscene.finished) {
+      currentChapterScene = "market";
+      marketScene.enterNightWalk();
+      gameState = "playing";
+    }
+  } else if (gameState === "midnight-scaffold-cutscene") {
+    midnightScaffoldCutscene.update();
+    midnightScaffoldCutscene.draw(ctx, time);
 
-      if (midnightScaffoldCutscene.finished) {
-        chapterThreeTransition.start();
-        gameState = "chapter-three-transition";
-      }
-    } else if (gameState === "chapter-three-transition") {
-      chapterThreeTransition.update();
-      chapterThreeTransition.draw(ctx, time);
+    if (midnightScaffoldCutscene.finished) {
+      chapterThreeTransition.start();
+      gameState = "chapter-three-transition";
+    }
+  } else if (gameState === "chapter-three-transition") {
+    chapterThreeTransition.update();
+    chapterThreeTransition.draw(ctx, time);
 
-      if (chapterThreeTransition.finished) {
-        forestCutscene.start();
-        gameState = "chapter-three-forest";
-      }
-    } else if (gameState === "chapter-three-forest") {
-      forestCutscene.update();
-      forestCutscene.draw(ctx, time);
+    if (chapterThreeTransition.finished) {
+      forestCutscene.start();
+      gameState = "chapter-three-forest";
+    }
+  } else if (gameState === "chapter-three-forest") {
+    forestCutscene.update();
+    forestCutscene.draw(ctx, time);
 
-      if (forestCutscene.finished) {
-        currentChapterScene = "forest";
-        forestScene.enter();
-        gameState = "playing";
-      }
-    } else if (gameState === "hibbins-encounter") {
-      hibbinsEncounter.update();
-      hibbinsEncounter.draw(ctx, time);
+    if (forestCutscene.finished) {
+      currentChapterScene = "forest";
+      forestScene.enter();
+      gameState = "playing";
+    }
+  } else if (gameState === "hibbins-encounter") {
+    hibbinsEncounter.update();
+    hibbinsEncounter.draw(ctx, time);
 
-      if (hibbinsEncounter.finished) {
-        marketScene.afterHibbinsEncounter();
-        gameState = "playing";
-      }
-    } else if (gameState === "chapter-three-complete") {
-      ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
-      ctx.fillStyle = "#20251f";
-      ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+    if (hibbinsEncounter.finished) {
+      marketScene.afterHibbinsEncounter();
+      gameState = "playing";
+    }
+  } else if (gameState === "chapter-three-complete") {
+    ctx.clearRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
+    ctx.fillStyle = "#20251f";
+    ctx.fillRect(0, 0, VIEW_WIDTH, VIEW_HEIGHT);
 
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillStyle = "#f0e4c8";
-      ctx.font = "bold 12px monospace";
-      ctx.fillText("CHAPTER THREE COMPLETE", 160, 78);
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#f0e4c8";
+    ctx.font = "bold 12px monospace";
+    ctx.fillText("CHAPTER THREE COMPLETE", 160, 78);
 
-      ctx.font = "8px monospace";
-      ctx.fillText("ELECTION DAY IS NEAR", 160, 98);
+    ctx.font = "8px monospace";
+    ctx.fillText("ELECTION DAY IS NEAR", 160, 98);
 
-      ctx.font = "7px monospace";
-      ctx.fillText("PRESS ENTER FOR CHAPTER FOUR", 160, 120);
+    ctx.font = "7px monospace";
+    ctx.fillText("PRESS ENTER FOR CHAPTER FOUR", 160, 120);
 
-      if (keys.has("enter")) {
-        chapterFourOpening.start();
-        gameState = "chapter-four-opening";
-      }
-    } else if (gameState === "chapter-four-opening") {
-      chapterFourOpening.update();
-      chapterFourOpening.draw(ctx, time);
+    if (keys.has("enter")) {
+      chapterFourOpening.start();
+      gameState = "chapter-four-opening";
+    }
+  } else if (gameState === "chapter-four-opening") {
+    chapterFourOpening.update();
+    chapterFourOpening.draw(ctx, time);
 
-      if (chapterFourOpening.finished) {
-        currentChapterScene = "market";
-        marketScene.enterChapterFourElection();
-        gameState = "playing";
-      }
-    } else if (gameState === "chapter-four-revelation") {
-      chapterFourRevelation.update();
-      chapterFourRevelation.draw(ctx, time);
+    if (chapterFourOpening.finished) {
+      currentChapterScene = "market";
+      marketScene.enterChapterFourElection();
+      gameState = "playing";
+    }
+  } else if (gameState === "chapter-four-revelation") {
+    chapterFourRevelation.update();
+    chapterFourRevelation.draw(ctx, time);
 
-      // The final scaffold image remains visible.
-      // Chillingworth's later death is reserved for the epilogue.
-    } else if (gameState === "playing") {
-      dialogueSystem.update();
+    if (chapterFourRevelation.finished) {
+      epilogue.start();
+      gameState = "epilogue";
+    }
+  } else if (gameState === "epilogue") {
+    epilogue.update();
+    epilogue.draw(ctx, time);
 
-      if (!dialogueSystem.active) {
-        updatePlayer(deltaTime);
-        interactionSystem.update(player, keys.has("e"));
-      }
+    // The final grave image stays on screen after the last page.
+  } else if (gameState === "playing") {
+    dialogueSystem.update();
 
-      // An interaction may have started a cutscene.
-      if (gameState === "playing") {
-        const activeScene = getActiveScene();
-        activeScene.update(deltaTime);
-        drawGame(time);
-      }
+    if (!dialogueSystem.active) {
+      updatePlayer(deltaTime);
+      interactionSystem.update(player, keys.has("e"));
     }
 
-    requestAnimationFrame(frame);
+    // An interaction may have started a cutscene.
+    if (gameState === "playing") {
+      const activeScene = getActiveScene();
+      activeScene.update(deltaTime);
+      drawGame(time);
+    }
   }
+
+  requestAnimationFrame(frame);
+}
 
   window.addEventListener("keydown", (event) => {
     const key = event.key.toLowerCase();
